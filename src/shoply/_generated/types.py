@@ -3360,6 +3360,7 @@ OrdersShowResultRefund = TypedDict("OrdersShowResultRefund", {
     "balance": OrdersShowResultRefundBalance,
     "record": OrdersShowResultRefundRecord,
     "subscription": Any,
+    "unverifiedRoles": Union[List[Any], Dict[str, Any]],
 })
 
 OrdersShowResultCustomer = TypedDict("OrdersShowResultCustomer", {
