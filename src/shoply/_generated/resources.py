@@ -181,6 +181,8 @@ from .types import (
     CustomerOrdersShowResultLinesItemDelivery,
     CustomerShowResult,
     CustomerShowResultAffiliate,
+    CustomerShowResultBalance,
+    CustomerShowResultBalanceHoldsItem,
     CustomerShowResultDownloads,
     CustomerShowResultDownloadsInstructionsItem,
     CustomerShowResultDownloadsOrdersItem,
@@ -213,6 +215,7 @@ from .types import (
     CustomerVerifyResult,
     CustomersBlacklistResult,
     CustomersBlacklistResultBalanceHistoryItem,
+    CustomersBlacklistResultBalanceHoldsItem,
     CustomersBlacklistResultBlacklistedByItem,
     CustomersBlacklistResultTagsItem,
     CustomersCreateResult,
@@ -220,10 +223,12 @@ from .types import (
     CustomersListItemTagsItem,
     CustomersSetBalanceResult,
     CustomersSetBalanceResultBalanceHistoryItem,
+    CustomersSetBalanceResultBalanceHoldsItem,
     CustomersSetBalanceResultTagsItem,
     CustomersSetTagsResultItem,
     CustomersShowResult,
     CustomersShowResultBalanceHistoryItem,
+    CustomersShowResultBalanceHoldsItem,
     CustomersShowResultTagsItem,
     CustomersStatsResult,
     CustomersStatsResultAverageSpend,
@@ -234,12 +239,15 @@ from .types import (
     CustomersTagResultItem,
     CustomersTrustResult,
     CustomersTrustResultBalanceHistoryItem,
+    CustomersTrustResultBalanceHoldsItem,
     CustomersTrustResultTagsItem,
     CustomersUnblacklistResult,
     CustomersUnblacklistResultBalanceHistoryItem,
+    CustomersUnblacklistResultBalanceHoldsItem,
     CustomersUnblacklistResultTagsItem,
     CustomersUntrustResult,
     CustomersUntrustResultBalanceHistoryItem,
+    CustomersUntrustResultBalanceHoldsItem,
     CustomersUntrustResultTagsItem,
     DisputesAccessResult,
     DisputesAccessResultAfterItem,
@@ -455,7 +463,7 @@ from .types import (
     ResellerOrdersGetResultReseller,
     ResellerOrdersListItem,
     ResellerProductsBadgesResult,
-    ResellerProductsBadgesResultE4d31280633545618cd8312acfcdde7fItem,
+    ResellerProductsBadgesResult591cc2441b62483e8002Ad61aa7829b2Item,
     ResellerProductsListResultItem,
     ResellerProductsPickableResultItem,
     ResellerProductsSaveResultItem,
@@ -3943,7 +3951,7 @@ class Orders:
     ) -> OrdersShowResult:
         """**Get an order**
 
-        One order with everything its page shows: its lines and what each delivered, its payments, the buyer, its timeline, where it came from, `refund`, which says which ways it can be refunded, and `requests`: what Shoply sent your servers about it, each try of each webhook about the order and each line's dynamic delivery, newest first, with the first 300 characters of what came back. `customPayment` is for an order paid with one of your custom payment methods, and null for any other: the method's name, `status` (`open`, `review` while it waits for you to approve or reject it, `paid` or `rejected`), the amount, and `proof`, what the buyer sent when they said they paid (the reference, whether a proof of payment was sent, and when). An order brought across by Platform Migration is found by its ID on the platform it came from as well, and answers with its own `id`; what it delivered there is in its items' `deliveredKeys`, a line of it each, where that platform says.
+        One order with everything its page shows: its lines and what each delivered, its payments, the buyer, its timeline, where it came from, `refund`, which says which ways it can be refunded, and `requests`: what Shoply sent your servers about it, each try of each webhook about the order and each line's dynamic delivery, newest first, with the first 300 characters of what came back. `customPayment` is for an order paid with one of your custom payment methods, and null for any other: the method's name, `status` (`open`, `review` while it waits for you to approve or reject it, `paid` or `rejected`), the amount, and `proof`, what the buyer sent when they said they paid (the reference, whether a proof of payment was sent, and when). `held` says why an unpaid order is held for its payment, and is null for any other order. Such an order is not cancelled when its time runs out. `reason` is `unconfirmed` (the payment provider could not say whether it was paid, since `since`) or `pending` (the provider says the payment is on its way), `lines` is the same as sentences, `providers` is who to look for the payment with, `renewal`, for a subscription's renewal, is what cancelling it does: `again`, another is made, or `ends`, the subscription ends, `balance` is how much of the buyer's store balance it holds, which cancelling it releases, and `again`, for a renewal whose charge got no answer and can be sent again, is the `provider`, the `reference` to look for there, and `until` when, or null. It is cancelled, and its charge sent again, in the dashboard, by somebody who has looked, and not with a key. An order brought across by Platform Migration is found by its ID on the platform it came from as well, and answers with its own `id`; what it delivered there is in its items' `deliveredKeys`, a line of it each, where that platform says.
 
         Needs the `orders.read` permission (Read Orders).
 
@@ -4065,6 +4073,8 @@ class Orders:
 
         One order is delivered again at most ten times an hour, whoever asks: after that the answer is 429.
 
+        Refused with `access_held` (409) while the buyer's access to the order is taken back: a dispute on it took its keys and files back, or the subscription it belongs to is paused or has ended.
+
         Needs the `orders.fulfil` permission (Deliver Orders).
 
         Args:
@@ -4086,7 +4096,7 @@ class Orders:
     ) -> Any:
         """**Retry a dynamic delivery**
 
-        Asks your delivery endpoint again for the lines whose dynamic delivery failed. Nothing is revoked: those lines never delivered anything. A store may ask for 150 of these in ten minutes.
+        Asks your delivery endpoint again for the lines whose dynamic delivery failed. Nothing is revoked: those lines never delivered anything. A store may ask for 150 of these in ten minutes. Refused with `access_held` (409) while the buyer's access to the order is taken back, as Deliver an order again is; its lines are delivered once the access is given back.
 
         Needs the `orders.fulfil` permission (Deliver Orders).
 
@@ -4108,7 +4118,7 @@ class Orders:
     ) -> Any:
         """**Send an order's email again**
 
-        Sends the order's delivery email again, with what it delivered, to the order's own email address. One customer's order emails are sent again at most five times an hour at your store, across all their orders and whoever asks: after that the answer is 429.
+        Sends the order's delivery email again, with what it delivered, to the order's own email address. One customer's order emails are sent again at most five times an hour at your store, across all their orders and whoever asks: after that the answer is 429. Refused with `access_held` (409) while the buyer's access to the order is taken back, as Deliver an order again is.
 
         Needs the `orders.fulfil` permission (Deliver Orders). It sends an email, and is counted against a budget of its own: 60 in ten minutes for each key.
 
@@ -4219,7 +4229,7 @@ class Invoices:
     ) -> Page[InvoicesListItem]:
         """**List invoices**
 
-        The invoices the store has raised, a page at a time, newest first. An invoice is an order the store made for a buyer to pay: `orderId` is that order, and `payUrl` the page it is paid on. A payment link is listed with them (`kind` is `link`): an amount and what it is for (`title`), with no buyer on it (`email` is empty) until it is emailed to somebody or paid. One made in another currency than the store's says what the buyer is asked for in `charge`.
+        The invoices the store has raised, a page at a time, newest first. An invoice is an order the store made for a buyer to pay: `orderId` is that order, and `payUrl` the page it is paid on. A payment link is listed with them (`kind` is `link`): an amount and what it is for (`title`), with no buyer on it (`email` is empty) until it is emailed to somebody or paid. One made in another currency than the store's says what the buyer is asked for in `charge`. `overdue` is past its due date, so it can no longer be paid. `closed` is unpaid and past its due date with no payment keeping it open, so it is cancelled within minutes.
 
         Needs the `invoices.read` permission (Read Invoices).
 
@@ -6325,7 +6335,7 @@ class Customers:
     ) -> CustomersShowResult:
         """**Get a customer**
 
-        One customer: their orders, what they have spent in the store's currency today (`totalSpend`, over `paidInCurrency` of their paid orders) and in any other (`otherSpend`), their balance and its history, their `tags`, whether they are blacklisted, and their affiliate figures if they are one.
+        One customer: their orders, what they have spent in the store's currency today (`totalSpend`, over `paidInCurrency` of their paid orders) and in any other (`otherSpend`), their balance and its history, what of it is on hold (`balanceHolds`: each order, how much, and why: `coming`, `unconfirmed` or `part_paid`), their `tags`, whether they are blacklisted, and their affiliate figures if they are one.
 
         Needs the `customers.read` permission (Read Customers).
 
@@ -6347,7 +6357,7 @@ class Customers:
     ) -> CustomersSetBalanceResult:
         """**Change a customer's balance**
 
-        Adds to, takes from or sets the customer's balance at the store, which they can spend at checkout. Send an `Idempotency-Key` with this request, so that a retry does not credit twice. Answers the customer with the new balance and its history.
+        Adds to, takes from or sets the customer's balance at the store, which they can spend at checkout. Send an `Idempotency-Key` with this request, so that a retry does not credit twice. Answers the customer with the new balance and its history. What is on hold for their orders (`balanceHolds`) can't be taken: a change that would leave less than that is refused with `422`, under `errors.amount`.
 
         Needs the `customers.balance` permission (Change Balances).
 
@@ -7589,7 +7599,7 @@ class Resellers:
     ) -> ResellersDeleteResult:
         """**Remove a reseller**
 
-        Removes a reseller from the store: their team can no longer sign in, and their API keys, delivery URLs and team invites are deleted. Their records are kept: their orders and top-ups stay in List reseller orders and List top-ups, and Get a reseller still answers them, with `removedAt` and their balance history. Refused with `reseller_has_balance` while they hold a balance: set it to zero first. A removed reseller is in no list of resellers, and does not count against the store's plan.
+        Removes a reseller from the store: their team can no longer sign in, and their API keys, delivery URLs and team invites are deleted. Their records are kept: their orders and top-ups stay in List reseller orders and List top-ups, and Get a reseller still answers them, with `removedAt` and their balance history. Refused with `reseller_has_balance` while they hold a balance: set it to zero first. Their top-ups not yet paid are cancelled, and while one is being paid the answer is `reseller_topup_paying` (409): ask again once it has its answer, so the money is on their balance first. A removed reseller is in no list of resellers, and does not count against the store's plan.
 
         Needs the `resellers.write` permission (Change Resellers).
 
@@ -8177,7 +8187,7 @@ class ResellerTopUps:
     ) -> Page[ResellerTopUpsListItem]:
         """**List top-ups**
 
-        Money resellers put on their balance, paid on the store's checkout with its own payment methods, newest first, 25 a page. `state` is `paid`, `waiting` (for the reseller to pay), `checking` (paid with one of the store's custom methods, and waiting for the store), `expired` (not paid in the store's unpaid order time) or `taken_back` (its payment was taken back by the bank, and came off the balance). A top-up's `id` is the order it is paid with. `meta.counts` is how many in each state, and `meta.figures` the last 30 days'.
+        Money resellers put on their balance, paid on the store's checkout with its own payment methods, newest first, 25 a page. `state` is `paid`, `waiting` (for the reseller to pay), `checking` (paid with one of the store's custom methods, and waiting for the store), `expired` (not paid in the store's unpaid order time) or `taken_back` (its payment was taken back by the bank, and came off the balance). A top-up's `id` is the order it is paid with. `held` is why a `waiting` one is held for its payment and does not expire, or null: `reason`, `lines` and `providers`, as on an order. `meta.counts` is how many in each state, and `meta.figures` the last 30 days'.
 
         Needs the `resellers.read` permission (Read Resellers).
 
@@ -11025,6 +11035,8 @@ class CustomerResources:
         """**Get the signed-in buyer**
 
         Everything the customer panel's first page shows: the buyer's email, what they have spent, their store balance, their 200 newest orders, and the downloads, files and setup instructions their paid orders hand over.
+
+        `balance` is null where they hold none. `amount` is all of it and `available` what they can spend now. `holds` is what is on hold of the rest: each order with part of it, how much, and `why`: `coming` (the payment is on its way), `unconfirmed` (nobody can say yet whether it was paid) or `part_paid` (only part of the payment has arrived). It is used when the payment arrives, and released when the payment fails or the order is cancelled.
 
         `downloads.files` and `downloads.instructions` are every paid order's together. `downloads.orders` is the same an order at a time, newest first, as the customer panel shows it: each with what it bought, its own files and its own instructions. The store's `buttons` and `general` notes go with every order.
 
