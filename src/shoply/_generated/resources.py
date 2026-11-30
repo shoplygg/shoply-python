@@ -2324,7 +2324,7 @@ class CustomMethods:
             kind: `instructions`: the buyer is shown how to pay. `redirect`: the buyer is sent to a page of yours.
             name: What the checkout calls it, up to 60 characters.
             description: A line under its name at checkout, up to 160 characters.
-            instructions: For `instructions`: how to pay, in Markdown, up to 300 characters. `{order}`, `{amount}`, `{currency}`, `{email}` and `{store}` are filled in.
+            instructions: For `instructions`: how to pay, in Markdown, up to 1000 characters. `{order}`, `{amount}`, `{currency}`, `{email}` and `{store}` are filled in.
             redirectUrl: For `redirect`: the https address the buyer is sent to, up to 1000 characters, with the same variables filled in.
             asksProof: Whether the buyer is asked for a reference or a proof of payment, at least one.
             requiresPicture: Whether a proof of payment is required, whatever else is sent. Needs `asksProof`.
@@ -2362,7 +2362,7 @@ class CustomMethods:
             kind: `instructions`: the buyer is shown how to pay. `redirect`: the buyer is sent to a page of yours.
             name: What the checkout calls it, up to 60 characters.
             description: A line under its name at checkout, up to 160 characters.
-            instructions: For `instructions`: how to pay, in Markdown, up to 300 characters. `{order}`, `{amount}`, `{currency}`, `{email}` and `{store}` are filled in.
+            instructions: For `instructions`: how to pay, in Markdown, up to 1000 characters. `{order}`, `{amount}`, `{currency}`, `{email}` and `{store}` are filled in.
             redirectUrl: For `redirect`: the https address the buyer is sent to, up to 1000 characters, with the same variables filled in.
             asksProof: Whether the buyer is asked for a reference or a proof of payment, at least one.
             requiresPicture: Whether a proof of payment is required, whatever else is sent. Needs `asksProof`.
@@ -8134,7 +8134,7 @@ class ResellerOrders:
     ) -> File:
         """**Export reseller orders**
 
-        The orders the same filters would list, as a CSV file: Order ID, Reseller, Bought By, Product, Variant, Quantity, Total, Currency, Bought With and Date. No delivered key is in it. Every row the filters match is in the file, however many, sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
+        The orders the same filters would list, as a CSV file: Order ID, Reseller, Bought By, Product, Variant, Quantity, Total, Currency, Bought With and Date. No delivered key is in it. Every row the filters match is in the file. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
 
         Needs the `resellers.read` permission (Read Resellers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
 
@@ -8215,7 +8215,7 @@ class ResellerTopUps:
     ) -> File:
         """**Export top-ups**
 
-        The top-ups the same filters would list, as a CSV file: Top-up ID, Reseller, Paid By, Amount, Currency, Paid With, Status, Opened and Paid. Every row the filters match is in the file, however many, sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
+        The top-ups the same filters would list, as a CSV file: Top-up ID, Reseller, Paid By, Amount, Currency, Paid With, Status, Opened and Paid. Every row the filters match is in the file. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429. It holds at most 1,000,000 rows, and is refused with `422` `export_too_large` past that. A store makes or downloads one file of more than 1,000 rows at a time (`429` `export_running`). A `503` says it can't be made right now: `exports_busy` when too many are being made across Shoply, `export_unavailable` otherwise. Each of those three sends `Retry-After`. A refused file sends none of its rows.
 
         Needs the `resellers.read` permission (Read Resellers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
 
@@ -9258,6 +9258,7 @@ class Finance:
         to: Optional[str] = None,
         tz: Optional[str] = None,
         format: Optional[Literal["csv"]] = None,
+        check: Optional[Literal["1"]] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -9265,7 +9266,7 @@ class Finance:
     ) -> File:
         """**Export the books**
 
-        One of a period's files: `statement` (the profit and loss as a PDF, or as a CSV with `format=csv`), `countries`, `transactions` or `tax` (each a CSV), or `pack`, a ZIP of all of them with the expenses beside them. A store makes at most 20 reports every 10 minutes, counting this one, the other report, their files and the dashboard's Generate Report together: after that the answer is 429. Refused with `business_details_required` until the store has its business details.
+        One of a period's files: `statement` (the profit and loss as a PDF, or as a CSV with `format=csv`), `countries`, `transactions` or `tax` (each a CSV), or `pack`, a ZIP of all of them with the expenses beside them. Each of `transactions` and `pack` holds at most 1,000,000 rows, and is refused with `422` `export_too_large` past that. A store makes or downloads one file of more than 1,000 rows at a time (`429` `export_running`). A `503` says it can't be made right now: `exports_busy` when too many are being made across Shoply, `export_unavailable` otherwise. Each of those three sends `Retry-After`. A refused file sends none of its rows. A store makes at most 20 reports every 10 minutes, counting this one, the other report, their files and the dashboard's Generate Report together: after that the answer is 429. Refused with `business_details_required` until the store has its business details.
 
         Needs the `finance.read` permission (Read Finance). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
 
@@ -9275,10 +9276,11 @@ class Finance:
             to: Its last day, as `YYYY-MM-DD`.
             tz: The time zone those days are in, as an IANA name. Left out, UTC.
             format: For `statement`: `csv` for a spreadsheet in place of the PDF.
+            check: `1` for how many rows the file would have, as `{ rows }`, in place of the file, or the refusal it would get. Not counted against the store's reports, and refused with 429 where none are left. `rows` is null for the files that aren't made row by row.
 
         Docs: https://docs.shoply.gg/api-reference/finance/export-the-books
         """
-        return cast("File", self._caller._call("finance.export", [what], {"range": range, "from": from_, "to": to, "tz": tz, "format": format}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("File", self._caller._call("finance.export", [what], {"range": range, "from": from_, "to": to, "tz": tz, "format": format, "check": check}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def setCost(
         self,
@@ -9586,6 +9588,7 @@ class Expenses:
         category: Optional[str] = None,
         method: Optional[Literal["card", "bank", "crypto", "paypal", "cash", "other"]] = None,
         format: Optional[Literal["csv", "pdf"]] = None,
+        check: Optional[Literal["1"]] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -9593,7 +9596,7 @@ class Expenses:
     ) -> File:
         """**Export expenses**
 
-        The expenses the same filters would list, as a CSV file or as a PDF on the store's letterhead. Refused with `business_details_required` until the store has its business details.
+        The expenses the same filters would list, as a CSV file or as a PDF on the store's letterhead. The CSV holds at most 1,000,000 rows, and is refused with `422` `export_too_large` past that. A store makes or downloads one file of more than 1,000 rows at a time (`429` `export_running`). A `503` says it can't be made right now: `exports_busy` when too many are being made across Shoply, `export_unavailable` otherwise. Each of those three sends `Retry-After`. A refused file sends none of its rows. Refused with `business_details_required` until the store has its business details.
 
         Needs the `expenses.read` permission (Read Expenses). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
 
@@ -9606,10 +9609,11 @@ class Expenses:
             category: Only expenses in this expense category, by its ID.
             method: Only expenses paid this way.
             format: A spreadsheet or a document. Left out, it is "csv".
+            check: For the CSV: `1` for how many rows it would have, as `{ rows }`, in place of the file, or the refusal it would get.
 
         Docs: https://docs.shoply.gg/api-reference/expenses/export-expenses
         """
-        return cast("File", self._caller._call("expenses.export", [], {"range": range, "from": from_, "to": to, "tz": tz, "search": search, "category": category, "method": method, "format": format}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("File", self._caller._call("expenses.export", [], {"range": range, "from": from_, "to": to, "tz": tz, "search": search, "category": category, "method": method, "format": format, "check": check}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def update(
         self,
