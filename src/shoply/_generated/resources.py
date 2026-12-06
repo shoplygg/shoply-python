@@ -1297,7 +1297,7 @@ class Store:
 
         What the store's emails say, which alerts it is sent, the coupon for a first order, and whether an order with no review is given one (`autoReviews`). Its Discord webhook is answered only as saved or not. These settings are changed in the dashboard.
 
-        Needs the `store.read` permission (Read Store).
+        Needs the `store.read` permission (Read Store). A key somebody on the store's team made, or an app they connected, also needs their team to have "Change Emails and Alerts" or "Change Order Settings", as the dashboard asks of them: without it, it is refused (`team_permission`).
 
         Docs: https://docs.shoply.gg/api-reference/store/get-email-and-alert-settings
         """
@@ -1732,7 +1732,7 @@ class Storefronts:
 
         A storefront to keep, work on or hand on: its design, and every file of its code when it has code of its own, as text. `storefront` in the answer is what "Import a storefront" takes.
 
-        Needs the `storefronts.read` permission (Read Storefronts). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
+        Needs the `storefronts.read` permission (Read Storefronts). A key somebody on the store's team made, or an app they connected, also needs their team to have "Edit Storefronts", as the dashboard asks of them: without it, it is refused (`team_permission`). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
 
         Docs: https://docs.shoply.gg/api-reference/storefronts/export-a-storefront
         """
@@ -1816,7 +1816,7 @@ class Storefronts:
 
         Whether this storefront can be edited as code (`available`), whether it has files of its own yet (`started`), and when it has: every file with its SHA-256 `hash`, what is wrong in the templates (`code.problems`), the count of changes to its files (`code.rev`) and to its design (`version`), which "Publish a storefront's code" takes, and a link to look at the draft on the store's own address for an hour (`preview`: its `url`, with `param` set to `token` in the query string). A file you changed that a later release of the theme changed too has `behind`, the release you edited it on (null on every other file), and the storefront says how many in `storefront.themeChanged`; "Get a file" answers what the release changed in it. A file's text is "Get a file", or every file at once in "Export a storefront".
 
-        Needs the `storefronts.read` permission (Read Storefronts).
+        Needs the `storefronts.read` permission (Read Storefronts). A key somebody on the store's team made, or an app they connected, also needs their team to have "Edit Storefronts", as the dashboard asks of them: without it, it is refused (`team_permission`).
 
         Docs: https://docs.shoply.gg/api-reference/storefront-code/get-a-storefronts-code
         """
@@ -1855,7 +1855,7 @@ class Storefronts:
 
         One file of the storefront's draft, with its text in `content` and its SHA-256 in `hash`. `file_not_found` for a path it does not have. For a file you changed that a later release of the theme changed too (`behind` is the release you edited it on), `themeChange` has the theme's text on either side of that release: `before`, from the release in `from`, and `now`. Saving the theme's text into the file, or resetting it in the code studio, clears `behind`, as Keep Mine there does.
 
-        Needs the `storefronts.read` permission (Read Storefronts).
+        Needs the `storefronts.read` permission (Read Storefronts). A key somebody on the store's team made, or an app they connected, also needs their team to have "Edit Storefronts", as the dashboard asks of them: without it, it is refused (`team_permission`).
 
         Args:
             path: The file's path, its folder and its name: `pages/index.liquid`, `assets/theme.css`. Required.
@@ -3800,7 +3800,7 @@ class Subscriptions:
     ) -> SubscriptionsResumeResult:
         """**Resume a subscription**
 
-        Ends a pause now, whoever paused it. Refused with 409 for one that is not paused. The subscription as `data`, with `meta.history` (what happened to it, newest first) and `meta.orders` (its first order and every renewal).
+        Ends a pause now, whether the store or the buyer paused it. Refused with 409 (`not_paused`) for one that is not paused, and for one Shoply paused while it has the store offline, which resumes by itself when the store is back. The subscription as `data`, with `meta.history` (what happened to it, newest first) and `meta.orders` (its first order and every renewal).
 
         Needs the `subscriptions.write` permission (Change Subscriptions).
 
@@ -3921,7 +3921,7 @@ class Orders:
 
         The orders the same filters would list, as a CSV file: a row an order with every field its page shows (when it was paid, the fee, tax, balance and affiliate in it, the currency it was charged in, the billing address), or a row a product line with `rows=lines`. The first thirteen columns are always Order ID, Created, Email, Status, Payment, Currency, Subtotal, Discount, Total, Coupon, Country, Items and Products, in that order. No delivered key is in it. Every order the filters match is in the file, however many: it is sent as it is read, with no length given. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, orders, customers, fraud events, blacklist rules and allowlist entries together, whoever asks: after that the answer is 429.
 
-        Needs the `orders.read` permission (Read Orders). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
+        Needs the `orders.read` permission (Read Orders). A key somebody on the store's team made, or an app they connected, also needs their team to have "Export Orders", as the dashboard asks of them: without it, it is refused (`team_permission`). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
 
         Args:
             status: Only orders in this status.
@@ -4156,7 +4156,7 @@ class Orders:
     ) -> OrdersRejectPaymentResult:
         """**Reject a payment to check**
 
-        Rejects the payment a buyer says they made with a custom method, and cancels the order. Its coupon's use is handed back, and the buyer is not emailed.
+        Rejects the payment a buyer says they made with a custom method, and cancels the order. Its coupon's use is handed back, and the buyer is not emailed. An order that is already paid, such as one marked paid while its payment waited, is refused with `422` `payment_not_rejected`.
 
         Needs the `orders.fulfil` permission (Deliver Orders).
 
@@ -4198,7 +4198,7 @@ class Orders:
 
         Sets the store's own note on the order. The buyer never sees it.
 
-        Needs the `orders.write` permission (Change Orders).
+        Needs the `orders.write` permission (Change Orders). A key somebody on the store's team made, or an app they connected, also needs their team to have "Deliver Orders", as the dashboard asks of them: without it, it is refused (`team_permission`).
 
         Args:
             note: The note. Empty clears it. Required.
@@ -4835,12 +4835,12 @@ class Sales:
         *,
         name: str,
         value: float,
-        startsAt: str,
-        endsAt: str,
         tz: Optional[str] = None,
         discountType: Optional[Literal["percent", "fixed"]] = None,
         appliesTo: Optional[Literal["all", "some"]] = None,
         targets: Optional[List[Dict[str, Any]]] = None,
+        startsAt: Optional[str] = None,
+        endsAt: Optional[str] = None,
         couponRule: Optional[Literal["rest", "all", "none"]] = None,
         exceptions: Optional[List[Dict[str, Any]]] = None,
         enabled: Optional[bool] = None,
@@ -4859,12 +4859,12 @@ class Sales:
         Args:
             name: What the sale is called, up to 60 characters. Buyers see it on the storefront's countdown. Required.
             value: How much comes off: above 0 and up to 100 for `percent`, an amount with at most 2 decimals for `fixed`. Required.
-            startsAt: When it starts, as a date and time. Required.
-            endsAt: When it ends, as a date and time. After `startsAt`, and not already past. Required.
             tz: The time zone `startsAt` and `endsAt` are read in when they name none, as an IANA name. Left out, UTC.
             discountType: A share of each price, or an amount in the store's currency. Left out, it is "percent".
             appliesTo: Every product, or only the ones in `targets`. Left out, it is "all".
             targets: The products on sale when `appliesTo` is `some`. Each names a product, and optionally one variant of it.
+            startsAt: When it starts, as a date and time. Left out or empty, it has no start: it runs from when it is switched on.
+            endsAt: When it ends, as a date and time, after `startsAt` and, for a new sale, not already past. Left out or empty, it has no end: it runs until it is switched off.
             couponRule: What coupons do while the sale runs. `rest`: a coupon counts only the items in the cart that are not on sale. `all`: coupons work on sale items too. `none`: no coupon works anywhere in the store. Left out, it is "rest".
             exceptions: Up to 100 coupons or coupon categories that `couponRule` is turned around for.
             enabled: Whether the sale runs when its time comes. Left out, it is true.
@@ -4872,7 +4872,7 @@ class Sales:
 
         Docs: https://docs.shoply.gg/api-reference/sales/create-a-sale
         """
-        return cast("SalesCreateResult", self._caller._call("sales.create", [], {"name": name, "value": value, "startsAt": startsAt, "endsAt": endsAt, "tz": tz, "discountType": discountType, "appliesTo": appliesTo, "targets": targets, "couponRule": couponRule, "exceptions": exceptions, "enabled": enabled, "showBar": showBar}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("SalesCreateResult", self._caller._call("sales.create", [], {"name": name, "value": value, "tz": tz, "discountType": discountType, "appliesTo": appliesTo, "targets": targets, "startsAt": startsAt, "endsAt": endsAt, "couponRule": couponRule, "exceptions": exceptions, "enabled": enabled, "showBar": showBar}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def show(
         self,
@@ -4899,12 +4899,12 @@ class Sales:
         *,
         name: str,
         value: float,
-        startsAt: str,
-        endsAt: str,
         tz: Optional[str] = None,
         discountType: Optional[Literal["percent", "fixed"]] = None,
         appliesTo: Optional[Literal["all", "some"]] = None,
         targets: Optional[List[Dict[str, Any]]] = None,
+        startsAt: Optional[str] = None,
+        endsAt: Optional[str] = None,
         couponRule: Optional[Literal["rest", "all", "none"]] = None,
         exceptions: Optional[List[Dict[str, Any]]] = None,
         enabled: Optional[bool] = None,
@@ -4924,12 +4924,12 @@ class Sales:
         Args:
             name: What the sale is called, up to 60 characters. Buyers see it on the storefront's countdown. Required.
             value: How much comes off: above 0 and up to 100 for `percent`, an amount with at most 2 decimals for `fixed`. Required.
-            startsAt: When it starts, as a date and time. Required.
-            endsAt: When it ends, as a date and time. After `startsAt`, and not already past. Required.
             tz: The time zone `startsAt` and `endsAt` are read in when they name none, as an IANA name. Left out, UTC.
             discountType: A share of each price, or an amount in the store's currency. Left out, it is "percent".
             appliesTo: Every product, or only the ones in `targets`. Left out, it is "all".
             targets: The products on sale when `appliesTo` is `some`. Each names a product, and optionally one variant of it.
+            startsAt: When it starts, as a date and time. Left out or empty, it has no start: it runs from when it is switched on.
+            endsAt: When it ends, as a date and time, after `startsAt` and, for a new sale, not already past. Left out or empty, it has no end: it runs until it is switched off.
             couponRule: What coupons do while the sale runs. `rest`: a coupon counts only the items in the cart that are not on sale. `all`: coupons work on sale items too. `none`: no coupon works anywhere in the store. Left out, it is "rest".
             exceptions: Up to 100 coupons or coupon categories that `couponRule` is turned around for.
             enabled: Whether the sale runs when its time comes. Left out, it is true.
@@ -4938,7 +4938,7 @@ class Sales:
 
         Docs: https://docs.shoply.gg/api-reference/sales/update-a-sale
         """
-        return cast("Any", self._caller._call("sales.update", [sale_id], {"name": name, "value": value, "startsAt": startsAt, "endsAt": endsAt, "tz": tz, "discountType": discountType, "appliesTo": appliesTo, "targets": targets, "couponRule": couponRule, "exceptions": exceptions, "enabled": enabled, "showBar": showBar, "expectedUpdatedAt": expectedUpdatedAt}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("Any", self._caller._call("sales.update", [sale_id], {"name": name, "value": value, "tz": tz, "discountType": discountType, "appliesTo": appliesTo, "targets": targets, "startsAt": startsAt, "endsAt": endsAt, "couponRule": couponRule, "exceptions": exceptions, "enabled": enabled, "showBar": showBar, "expectedUpdatedAt": expectedUpdatedAt}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def delete(
         self,
@@ -5993,7 +5993,7 @@ class Subscribers:
 
         The subscribers the same filters would list, as a CSV file. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, every kind together, whoever asks: after that the answer is 429.
 
-        Needs the `marketing.read` permission (Read Email Marketing). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
+        Needs the `marketing.read` permission (Read Email Marketing). A key somebody on the store's team made, or an app they connected, also needs their team to have "Export Subscribers", as the dashboard asks of them: without it, it is refused (`team_permission`). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
 
         Args:
             show: Only these. Left out, it is "all".
@@ -6279,7 +6279,7 @@ class Customers:
 
         The customers the same filters would list, as a CSV file: each one's email, when they were first seen, the orders they paid for and what they spent in the store's currency today, with what they spent in any other in a column of its own, their first and last paid order, their store balance, their affiliate code and balance where they have one, their tags, and whether they are subscribed to the store's news and offers. Every customer the filters match is in the file, however many: it is sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, orders, customers, fraud events, blacklist rules and allowlist entries together, whoever asks: after that the answer is 429.
 
-        Needs the `customers.read` permission (Read Customers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
+        Needs the `customers.read` permission (Read Customers). A key somebody on the store's team made, or an app they connected, also needs their team to have "Export Customers", as the dashboard asks of them: without it, it is refused (`team_permission`). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
 
         Args:
             search: Part of an email address.
@@ -6465,6 +6465,7 @@ class Customers:
         customer_id: str,
         *,
         tags: List[str],
+        expectedVersion: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -6478,10 +6479,11 @@ class Customers:
 
         Args:
             tags: The IDs of the store's tags they wear. Required.
+            expectedVersion: The customer's `tagsVersion` you last read. Sent, the change is refused with `stale_write` if their own tags have changed since. Left out, it is saved whatever happened in between.
 
         Docs: https://docs.shoply.gg/api-reference/customers/set-a-customers-tags
         """
-        return cast("List[CustomersSetTagsResultItem]", self._caller._call("customers.setTags", [customer_id], {"tags": tags}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("List[CustomersSetTagsResultItem]", self._caller._call("customers.setTags", [customer_id], {"tags": tags, "expectedVersion": expectedVersion}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def tag(
         self,
@@ -7614,6 +7616,7 @@ class Resellers:
         mode: Literal["add", "subtract", "set"],
         amount: float,
         note: Optional[str] = None,
+        expectedBalance: Optional[float] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -7629,10 +7632,11 @@ class Resellers:
             mode: Add to it, take from it, or set it to exactly this. Required.
             amount: How much, in the panel's currency, with at most 2 decimals. Required.
             note: Why, up to 500 characters. The reseller reads it.
+            expectedBalance: With `set`, the balance you read before choosing the figure. If it moved since, nothing is set, and the answer is `409` `balance_changed` with `balance` as it is now. Left out, `set` writes over whatever came in meanwhile.
 
         Docs: https://docs.shoply.gg/api-reference/resellers/change-a-resellers-balance
         """
-        return cast("ResellersSetBalanceResult", self._caller._call("resellers.setBalance", [reseller_id], {"mode": mode, "amount": amount, "note": note}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("ResellersSetBalanceResult", self._caller._call("resellers.setBalance", [reseller_id], {"mode": mode, "amount": amount, "note": note, "expectedBalance": expectedBalance}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def updateMember(
         self,
@@ -10541,7 +10545,7 @@ class CustomerOrders:
 
         One of the buyer's orders, as its page in the customer panel shows it: each line, and once it is completed what it delivered (keys, the answers of a dynamic delivery, files with their download links, instructions). An order of another address answers as one that does not exist.
 
-        Keys and files are left out while the store holds them back: an ended or paused subscription's order, or one whose payment is disputed. `productPath` is the product's path on the store's own site. Opening an order is recorded for the store, as on its order page, as a look from the store's own site.
+        Keys and files are left out while the store holds them back: an ended or paused subscription's order, or one whose payment is disputed. `accessEnded`, `accessPaused` (the day the pause ends) or `accessHeld` says which, and `general` is empty then. `productPath` is the product's path on the store's own site. Opening an order is recorded for the store, as on its order page, as a look from the store's own site.
 
         Needs the buyer's token: `Authorization: Bearer shoply_ct_...`, from Sign in with the code.
 
@@ -10688,6 +10692,8 @@ class CustomerAffiliate:
         """**Move commission to store balance**
 
         Moves commission from the affiliate balance to the buyer's store balance, to spend at checkout, where the store allows it.
+
+        Send an `Idempotency-Key`, and the same key sent again is answered as the first request was, whatever its `amount`, and moves nothing more. Without one, each request moves the amount.
 
         Needs the buyer's token: `Authorization: Bearer shoply_ct_...`, from Sign in with the code.
 
@@ -10978,6 +10984,7 @@ class CustomerResources:
         self,
         *,
         email: str,
+        device: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -10985,9 +10992,13 @@ class CustomerResources:
     ) -> CustomerLoginResult:
         """**Send a sign-in code**
 
-        Emails a six-digit code to the address a buyer typed, for them to type back with Sign in with the code. The code works for 10 minutes, five tries.
+        Emails a six-digit code to the address a buyer typed, for them to type back with Sign in with the code. The code works for 10 minutes. Asked for with a `device`, it ends after five wrong tries. Asked for without one, it takes five wrong tries from one address, and ends after 50 in all.
 
-        The answer is the same for any address, and a code is only mailed to an address that has orders at the store, so this cannot be used to find out who has bought there. One address is sent a code a minute at most, five an hour and ten a day: past that the answer is `code_cooldown` with `resendIn`, the seconds to wait. A store sends 60 codes an hour at most, and past that the answer is `store_busy`. Other stores' codes never count against it.
+        The answer is the same for any address, and a code is only mailed to an address that has orders at the store, so this cannot be used to find out who has bought there.
+
+        Send `device`, an id your page or app makes once for the buyer's browser or device and keeps, and send the same with Sign in with the code: a code asked for with one is taken only with it, and nobody else asking for codes under the buyer's address ends it or uses up its tries.
+
+        Each `device` is sent a code a minute at most, five an hour and ten a day, and so are all the asks that send none, together. One address is sent 15 an hour and 30 a day, whoever asks. Past either, the answer is `code_cooldown` with `resendIn`, the seconds to wait. A store sends 60 codes an hour at most, and past that the answer is `store_busy`. Other stores' codes never count against it.
 
         Call it from the buyer's own device. It is counted for the address that asks, 10 an hour, so a server asking for every buyer would run out at once.
 
@@ -10995,16 +11006,18 @@ class CustomerResources:
 
         Args:
             email: The address the buyer bought with. Required.
+            device: An id your page or app keeps for this browser or device. The code is then taken only with the same.
 
         Docs: https://docs.shoply.gg/api-reference/customer-api/send-a-sign-in-code
         """
-        return cast("CustomerLoginResult", self._call("customer.login", [], {"email": email}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("CustomerLoginResult", self._call("customer.login", [], {"email": email, "device": device}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def verify(
         self,
         *,
         email: str,
         code: str,
+        device: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -11016,17 +11029,18 @@ class CustomerResources:
 
         Keep it where only your page or app can read it, never in an address. A buyer holds 20 tokens at a store at most: a 21st ends their oldest.
 
-        A wrong code is `code_wrong`, and a code past its 10 minutes or its five tries is `code_expired`. After 20 wrong codes in a day for one address, none is checked for it until the day is over (`code_paused`).
+        A wrong code is `code_wrong`, and a code past its 10 minutes or its wrong tries is `code_expired`, as is one asked for with a `device` and sent without it or with another. Five wrong tries at a code from one address are refused after with `rate_limited` and `Retry-After`, and the code is left as it is. After 20 wrong codes in a day for one address, none is checked for it until the day is over (`code_paused`).
 
         It is counted for the address that asks: 30 in fifteen minutes.
 
         Args:
             email: The address the code was sent to. Required.
             code: The six digits from the email. Required.
+            device: The `device` the code was asked for with, where it was.
 
         Docs: https://docs.shoply.gg/api-reference/customer-api/sign-in-with-the-code
         """
-        return cast("CustomerVerifyResult", self._call("customer.verify", [], {"email": email, "code": code}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("CustomerVerifyResult", self._call("customer.verify", [], {"email": email, "code": code, "device": device}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def show(
         self,
@@ -11042,7 +11056,7 @@ class CustomerResources:
 
         `balance` is null where they hold none. `amount` is all of it and `available` what they can spend now. `holds` is what is on hold of the rest: each order with part of it, how much, and `why`: `coming` (the payment is on its way), `unconfirmed` (nobody can say yet whether it was paid) or `part_paid` (only part of the payment has arrived). It is used when the payment arrives, and released when the payment fails or the order is cancelled.
 
-        `downloads.files` and `downloads.instructions` are every paid order's together. `downloads.orders` is the same an order at a time, newest first, as the customer panel shows it: each with what it bought, its own files and its own instructions. The store's `buttons` and `general` notes go with every order.
+        `downloads.files` and `downloads.instructions` are every paid order's together. `downloads.orders` is the same an order at a time, newest first, as the customer panel shows it: each with what it bought, its own files and its own instructions. The store's `buttons` and `general` notes go with every order but one whose goods are held, which is there with nothing in it: `accessEnded`, `accessPaused` (the day the pause ends) or `accessHeld` says which, as Get an order's do.
 
         `affiliate` is null unless the store has an affiliate programme the buyer is in or may join, and `subscriptions` says whether they have ever had one. Keys are not listed here: Get an order has them.
 

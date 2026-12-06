@@ -9248,6 +9248,9 @@ CustomerOrdersShowResult = TypedDict("CustomerOrdersShowResult", {
     "checkoutUrl": str,
     "lines": List[CustomerOrdersShowResultLinesItem],
     "general": str,
+    "accessEnded": bool,
+    "accessPaused": Any,
+    "accessHeld": bool,
     "discord": Any,
 })
 
@@ -10065,6 +10068,9 @@ CustomerShowResultDownloadsOrdersItem = TypedDict("CustomerShowResultDownloadsOr
     "imageUrl": Any,
     "files": Union[List[Any], Dict[str, Any]],
     "instructions": List[CustomerShowResultDownloadsOrdersItemInstructionsItem],
+    "accessEnded": bool,
+    "accessPaused": Any,
+    "accessHeld": bool,
 })
 
 CustomerShowResultDownloads = TypedDict("CustomerShowResultDownloads", {
