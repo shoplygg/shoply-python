@@ -874,6 +874,8 @@ StorefrontsListResultItem = TypedDict("StorefrontsListResultItem", {
     "live": bool,
     "createdAt": str,
     "updatedAt": str,
+    "draftVersion": float,
+    "filesRev": float,
     "code": bool,
     "engine": str,
     "codeOnCopy": Any,
@@ -895,6 +897,8 @@ StorefrontsCreateResultItem = TypedDict("StorefrontsCreateResultItem", {
     "live": bool,
     "createdAt": str,
     "updatedAt": str,
+    "draftVersion": float,
+    "filesRev": float,
     "code": bool,
     "engine": str,
     "codeOnCopy": Any,
@@ -1041,6 +1045,8 @@ StorefrontsRenameResultItem = TypedDict("StorefrontsRenameResultItem", {
     "live": bool,
     "createdAt": str,
     "updatedAt": str,
+    "draftVersion": float,
+    "filesRev": float,
     "code": bool,
     "engine": str,
     "codeOnCopy": Any,
@@ -1062,6 +1068,8 @@ StorefrontsDeleteResultItem = TypedDict("StorefrontsDeleteResultItem", {
     "live": bool,
     "createdAt": str,
     "updatedAt": str,
+    "draftVersion": float,
+    "filesRev": float,
     "code": bool,
     "engine": str,
     "codeOnCopy": Any,
@@ -1083,6 +1091,8 @@ StorefrontsSetLiveResultItem = TypedDict("StorefrontsSetLiveResultItem", {
     "live": bool,
     "createdAt": str,
     "updatedAt": str,
+    "draftVersion": float,
+    "filesRev": float,
     "code": bool,
     "engine": str,
     "codeOnCopy": Any,
@@ -1104,6 +1114,8 @@ StorefrontsCodeResultStorefront = TypedDict("StorefrontsCodeResultStorefront", {
     "live": bool,
     "createdAt": str,
     "updatedAt": str,
+    "draftVersion": float,
+    "filesRev": float,
     "code": bool,
     "engine": str,
     "codeOnCopy": Any,
@@ -1123,6 +1135,7 @@ StorefrontsCodeResult = TypedDict("StorefrontsCodeResult", {
     "version": float,
     "code": Any,
     "versions": Union[List[Any], Dict[str, Any]],
+    "kept": Any,
     "preview": Any,
 })
 
@@ -1136,6 +1149,8 @@ StorefrontsCodeStartResultStorefront = TypedDict("StorefrontsCodeStartResultStor
     "live": bool,
     "createdAt": str,
     "updatedAt": str,
+    "draftVersion": float,
+    "filesRev": float,
     "code": bool,
     "engine": str,
     "codeOnCopy": Any,
@@ -1206,6 +1221,7 @@ StorefrontsCodeStartResult = TypedDict("StorefrontsCodeStartResult", {
     "version": float,
     "code": StorefrontsCodeStartResultCode,
     "versions": Union[List[Any], Dict[str, Any]],
+    "kept": Any,
     "preview": StorefrontsCodeStartResultPreview,
 })
 
@@ -1359,6 +1375,8 @@ StorefrontsCodePublishResultStorefront = TypedDict("StorefrontsCodePublishResult
     "live": bool,
     "createdAt": str,
     "updatedAt": str,
+    "draftVersion": float,
+    "filesRev": float,
     "code": bool,
     "engine": str,
     "codeOnCopy": Any,
@@ -1437,6 +1455,7 @@ StorefrontsCodePublishResult = TypedDict("StorefrontsCodePublishResult", {
     "version": float,
     "code": StorefrontsCodePublishResultCode,
     "versions": List[StorefrontsCodePublishResultVersionsItem],
+    "kept": Any,
     "preview": StorefrontsCodePublishResultPreview,
 })
 
@@ -3361,6 +3380,8 @@ OrdersShowResultRefund = TypedDict("OrdersShowResultRefund", {
     "record": OrdersShowResultRefundRecord,
     "subscription": Any,
     "unverifiedRoles": Union[List[Any], Dict[str, Any]],
+    "undelivered": bool,
+    "untaken": float,
 })
 
 OrdersShowResultCustomer = TypedDict("OrdersShowResultCustomer", {
@@ -3444,6 +3465,7 @@ OrdersShowResult = TypedDict("OrdersShowResult", {
     "summary": str,
     "items": List[OrdersShowResultItemsItem],
     "refund": OrdersShowResultRefund,
+    "credited": Any,
     "productSlug": str,
     "imageUrl": Any,
     "customer": OrdersShowResultCustomer,
@@ -4588,6 +4610,7 @@ CustomersListItem = TypedDict("CustomersListItem", {
     "balance": float,
     "affiliateState": Any,
     "tags": List[CustomersListItemTagsItem],
+    "tagsVersion": str,
 })
 
 CustomersCreateResult = TypedDict("CustomersCreateResult", {
@@ -4672,6 +4695,7 @@ CustomersShowResult = TypedDict("CustomersShowResult", {
     "balanceHolds": List[CustomersShowResultBalanceHoldsItem],
     "balanceAtCheckout": bool,
     "tags": List[CustomersShowResultTagsItem],
+    "tagsVersion": str,
     "balanceHistory": List[CustomersShowResultBalanceHistoryItem],
     "affiliate": Any,
     "blacklisted": bool,
@@ -4723,6 +4747,7 @@ CustomersSetBalanceResult = TypedDict("CustomersSetBalanceResult", {
     "balanceHolds": List[CustomersSetBalanceResultBalanceHoldsItem],
     "balanceAtCheckout": bool,
     "tags": List[CustomersSetBalanceResultTagsItem],
+    "tagsVersion": str,
     "balanceHistory": List[CustomersSetBalanceResultBalanceHistoryItem],
     "affiliate": Any,
     "blacklisted": bool,
@@ -4769,6 +4794,7 @@ CustomersBlacklistResult = TypedDict("CustomersBlacklistResult", {
     "balanceHolds": List[CustomersBlacklistResultBalanceHoldsItem],
     "balanceAtCheckout": bool,
     "tags": List[CustomersBlacklistResultTagsItem],
+    "tagsVersion": str,
     "balanceHistory": List[CustomersBlacklistResultBalanceHistoryItem],
     "affiliate": Any,
     "blacklisted": bool,
@@ -4809,6 +4835,7 @@ CustomersUnblacklistResult = TypedDict("CustomersUnblacklistResult", {
     "balanceHolds": List[CustomersUnblacklistResultBalanceHoldsItem],
     "balanceAtCheckout": bool,
     "tags": List[CustomersUnblacklistResultTagsItem],
+    "tagsVersion": str,
     "balanceHistory": List[CustomersUnblacklistResultBalanceHistoryItem],
     "affiliate": Any,
     "blacklisted": bool,
@@ -4849,6 +4876,7 @@ CustomersTrustResult = TypedDict("CustomersTrustResult", {
     "balanceHolds": List[CustomersTrustResultBalanceHoldsItem],
     "balanceAtCheckout": bool,
     "tags": List[CustomersTrustResultTagsItem],
+    "tagsVersion": str,
     "balanceHistory": List[CustomersTrustResultBalanceHistoryItem],
     "affiliate": Any,
     "blacklisted": bool,
@@ -4889,6 +4917,7 @@ CustomersUntrustResult = TypedDict("CustomersUntrustResult", {
     "balanceHolds": List[CustomersUntrustResultBalanceHoldsItem],
     "balanceAtCheckout": bool,
     "tags": List[CustomersUntrustResultTagsItem],
+    "tagsVersion": str,
     "balanceHistory": List[CustomersUntrustResultBalanceHistoryItem],
     "affiliate": Any,
     "blacklisted": bool,
@@ -5989,14 +6018,14 @@ ResellerProductsPickableResultItem = TypedDict("ResellerProductsPickableResultIt
     "price": float,
 })
 
-ResellerProductsBadgesResult591cc2441b62483e8002Ad61aa7829b2Item = TypedDict("ResellerProductsBadgesResult591cc2441b62483e8002Ad61aa7829b2Item", {
+ResellerProductsBadgesResult14bd0034482449abB19033ffa7a98021Item = TypedDict("ResellerProductsBadgesResult14bd0034482449abB19033ffa7a98021Item", {
     "label": str,
     "color": str,
     "kind": str,
 })
 
 ResellerProductsBadgesResult = TypedDict("ResellerProductsBadgesResult", {
-    "591cc244-1b62-483e-8002-ad61aa7829b2": List[ResellerProductsBadgesResult591cc2441b62483e8002Ad61aa7829b2Item],
+    "14bd0034-4824-49ab-b190-33ffa7a98021": List[ResellerProductsBadgesResult14bd0034482449abB19033ffa7a98021Item],
 })
 
 ResellerTiersListResultItem = TypedDict("ResellerTiersListResultItem", {
@@ -6435,6 +6464,7 @@ DisputesGetResultOrder = TypedDict("DisputesGetResultOrder", {
     "amount": float,
     "currency": str,
     "dateCreated": str,
+    "topUp": bool,
 })
 
 DisputesGetResultCan = TypedDict("DisputesGetResultCan", {
@@ -6522,6 +6552,7 @@ DisputesSaveDraftResultOrder = TypedDict("DisputesSaveDraftResultOrder", {
     "amount": float,
     "currency": str,
     "dateCreated": str,
+    "topUp": bool,
 })
 
 DisputesSaveDraftResultCan = TypedDict("DisputesSaveDraftResultCan", {
@@ -6609,6 +6640,7 @@ DisputesMarkSubmittedResultOrder = TypedDict("DisputesMarkSubmittedResultOrder",
     "amount": float,
     "currency": str,
     "dateCreated": str,
+    "topUp": bool,
 })
 
 DisputesMarkSubmittedResultCan = TypedDict("DisputesMarkSubmittedResultCan", {
@@ -6696,6 +6728,7 @@ DisputesAccessResultOrder = TypedDict("DisputesAccessResultOrder", {
     "amount": float,
     "currency": str,
     "dateCreated": str,
+    "topUp": bool,
 })
 
 DisputesAccessResultCan = TypedDict("DisputesAccessResultCan", {
@@ -6783,6 +6816,7 @@ DisputesBlacklistResultOrder = TypedDict("DisputesBlacklistResultOrder", {
     "amount": float,
     "currency": str,
     "dateCreated": str,
+    "topUp": bool,
 })
 
 DisputesBlacklistResultCan = TypedDict("DisputesBlacklistResultCan", {
@@ -6963,6 +6997,7 @@ FinanceProfitResultProductsItemVariantsItem = TypedDict("FinanceProfitResultProd
 
 FinanceProfitResultProductsItem = TypedDict("FinanceProfitResultProductsItem", {
     "id": str,
+    "kind": str,
     "name": str,
     "image": Any,
     "expenses": float,
@@ -9217,6 +9252,7 @@ CustomerOrdersShowResultLinesItemDelivery = TypedDict("CustomerOrdersShowResultL
     "state": str,
     "message": str,
     "instructions": str,
+    "instructionsHtml": str,
     "files": Union[List[Any], Dict[str, Any]],
 })
 
@@ -9248,6 +9284,7 @@ CustomerOrdersShowResult = TypedDict("CustomerOrdersShowResult", {
     "checkoutUrl": str,
     "lines": List[CustomerOrdersShowResultLinesItem],
     "general": str,
+    "generalHtml": str,
     "accessEnded": bool,
     "accessPaused": Any,
     "accessHeld": bool,
@@ -10053,12 +10090,14 @@ CustomerShowResultDownloadsInstructionsItem = TypedDict("CustomerShowResultDownl
     "productName": str,
     "variantName": str,
     "text": str,
+    "html": str,
 })
 
 CustomerShowResultDownloadsOrdersItemInstructionsItem = TypedDict("CustomerShowResultDownloadsOrdersItemInstructionsItem", {
     "productName": Any,
     "variantName": Any,
     "text": Any,
+    "html": Any,
 })
 
 CustomerShowResultDownloadsOrdersItem = TypedDict("CustomerShowResultDownloadsOrdersItem", {
@@ -10079,6 +10118,7 @@ CustomerShowResultDownloads = TypedDict("CustomerShowResultDownloads", {
     "files": Union[List[Any], Dict[str, Any]],
     "instructions": List[CustomerShowResultDownloadsInstructionsItem],
     "general": str,
+    "generalHtml": str,
     "orders": List[CustomerShowResultDownloadsOrdersItem],
 })
 

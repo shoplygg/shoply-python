@@ -463,7 +463,7 @@ from .types import (
     ResellerOrdersGetResultReseller,
     ResellerOrdersListItem,
     ResellerProductsBadgesResult,
-    ResellerProductsBadgesResult591cc2441b62483e8002Ad61aa7829b2Item,
+    ResellerProductsBadgesResult14bd0034482449abB19033ffa7a98021Item,
     ResellerProductsListResultItem,
     ResellerProductsPickableResultItem,
     ResellerProductsSaveResultItem,
@@ -1785,6 +1785,8 @@ class Storefronts:
         storefront_id: str,
         *,
         publish: Optional[bool] = None,
+        draftVersion: Optional[int] = None,
+        filesRev: Optional[int] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -1798,10 +1800,12 @@ class Storefronts:
 
         Args:
             publish: For a storefront that was never published: publish it as it stands and make it live in one go. A mistake in one of its templates refuses it and names the file. Left out, it is false.
+            draftVersion: With `publish`, the `draftVersion` List storefronts answered for this storefront, sent with `filesRev`. Only what you read is published: a design saved or a file changed since is refused with `409` `storefront_changed`, and nothing is published. Left out with `filesRev`, the storefront is published as it stands.
+            filesRev: With `publish`, the `filesRev` List storefronts answered for this storefront, sent with `draftVersion`. One sent without the other is refused with `422` `validation_failed`, naming the one left out.
 
         Docs: https://docs.shoply.gg/api-reference/storefronts/make-a-storefront-live
         """
-        return cast("List[StorefrontsSetLiveResultItem]", self._caller._call("storefronts.setLive", [storefront_id], {"publish": publish}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("List[StorefrontsSetLiveResultItem]", self._caller._call("storefronts.setLive", [storefront_id], {"publish": publish, "draftVersion": draftVersion, "filesRev": filesRev}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def code(
         self,
