@@ -3404,6 +3404,11 @@ OrdersShowResultTimelineItem = TypedDict("OrdersShowResultTimelineItem", {
     "at": str,
 })
 
+OrdersShowResultDocuments = TypedDict("OrdersShowResultDocuments", {
+    "invoice": str,
+    "creditNote": Any,
+})
+
 OrdersShowResultCustomerTotals = TypedDict("OrdersShowResultCustomerTotals", {
     "totalOrders": float,
     "totalSpend": float,
@@ -3476,6 +3481,7 @@ OrdersShowResult = TypedDict("OrdersShowResult", {
     "payments": Union[List[Any], Dict[str, Any]],
     "held": Any,
     "invoice": Any,
+    "documents": OrdersShowResultDocuments,
     "disputes": Union[List[Any], Dict[str, Any]],
     "discord": Any,
     "review": Any,
@@ -4942,11 +4948,18 @@ CustomersTagResultItem = TypedDict("CustomersTagResultItem", {
     "automatic": bool,
 })
 
+CustomerTagsListResultItemRule = TypedDict("CustomerTagsListResultItemRule", {
+    "spent": float,
+    "orders": float,
+    "days": float,
+})
+
 CustomerTagsListResultItem = TypedDict("CustomerTagsListResultItem", {
     "id": str,
     "name": str,
     "tone": str,
     "automatic": bool,
+    "rule": CustomerTagsListResultItemRule,
     "customers": float,
     "coupons": float,
     "version": str,
@@ -4957,6 +4970,7 @@ CustomerTagsCreateResult = TypedDict("CustomerTagsCreateResult", {
     "name": str,
     "tone": str,
     "automatic": bool,
+    "rule": Any,
     "version": str,
 })
 
@@ -4965,6 +4979,7 @@ CustomerTagsAutomaticResultItem = TypedDict("CustomerTagsAutomaticResultItem", {
     "name": str,
     "tone": str,
     "automatic": bool,
+    "rule": Any,
     "customers": float,
     "coupons": float,
     "version": str,
@@ -4975,6 +4990,24 @@ CustomerTagsUpdateResult = TypedDict("CustomerTagsUpdateResult", {
     "name": str,
     "tone": str,
     "automatic": bool,
+    "rule": Any,
+    "version": str,
+})
+
+CustomerTagsDeleteResultItemRule = TypedDict("CustomerTagsDeleteResultItemRule", {
+    "spent": float,
+    "orders": float,
+    "days": float,
+})
+
+CustomerTagsDeleteResultItem = TypedDict("CustomerTagsDeleteResultItem", {
+    "id": str,
+    "name": str,
+    "tone": str,
+    "automatic": bool,
+    "rule": CustomerTagsDeleteResultItemRule,
+    "customers": float,
+    "coupons": float,
     "version": str,
 })
 
@@ -6018,14 +6051,14 @@ ResellerProductsPickableResultItem = TypedDict("ResellerProductsPickableResultIt
     "price": float,
 })
 
-ResellerProductsBadgesResult14bd0034482449abB19033ffa7a98021Item = TypedDict("ResellerProductsBadgesResult14bd0034482449abB19033ffa7a98021Item", {
+ResellerProductsBadgesResult6f111715C31b4113Be3b7a126aaedb93Item = TypedDict("ResellerProductsBadgesResult6f111715C31b4113Be3b7a126aaedb93Item", {
     "label": str,
     "color": str,
     "kind": str,
 })
 
 ResellerProductsBadgesResult = TypedDict("ResellerProductsBadgesResult", {
-    "14bd0034-4824-49ab-b190-33ffa7a98021": List[ResellerProductsBadgesResult14bd0034482449abB19033ffa7a98021Item],
+    "6f111715-c31b-4113-be3b-7a126aaedb93": List[ResellerProductsBadgesResult6f111715C31b4113Be3b7a126aaedb93Item],
 })
 
 ResellerTiersListResultItem = TypedDict("ResellerTiersListResultItem", {
@@ -8951,7 +8984,7 @@ ExpensesSetupResultLimits = TypedDict("ExpensesSetupResultLimits", {
 
 ExpensesSetupResult = TypedDict("ExpensesSetupResult", {
     "currency": str,
-    "currencies": Union[List[Any], Dict[str, Any]],
+    "currencies": List[str],
     "categories": List[ExpensesSetupResultCategoriesItem],
     "icons": List[str],
     "payees": List[ExpensesSetupResultPayeesItem],
