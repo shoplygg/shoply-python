@@ -474,6 +474,7 @@ AnalyticsOverviewResultRange = TypedDict("AnalyticsOverviewResultRange", {
     "days": float,
     "timezone": str,
     "inProgress": bool,
+    "comparedUntil": Any,
 })
 
 AnalyticsOverviewResultTotalsRecovered = TypedDict("AnalyticsOverviewResultTotalsRecovered", {
@@ -790,6 +791,30 @@ AnalyticsReportResultEngines = TypedDict("AnalyticsReportResultEngines", {
     "sessions": float,
 })
 
+AnalyticsReportResultSoldNoVisit = TypedDict("AnalyticsReportResultSoldNoVisit", {
+    "orders": float,
+    "revenue": float,
+})
+
+AnalyticsReportResultSoldAll = TypedDict("AnalyticsReportResultSoldAll", {
+    "sessions": float,
+    "orders": float,
+    "revenue": float,
+    "visitOrders": float,
+    "visitRevenue": float,
+    "conversionRate": float,
+    "change": Any,
+})
+
+AnalyticsReportResultSold = TypedDict("AnalyticsReportResultSold", {
+    "channels": Union[List[Any], Dict[str, Any]],
+    "websites": Union[List[Any], Dict[str, Any]],
+    "campaigns": Union[List[Any], Dict[str, Any]],
+    "affiliates": Union[List[Any], Dict[str, Any]],
+    "noVisit": AnalyticsReportResultSoldNoVisit,
+    "all": AnalyticsReportResultSoldAll,
+})
+
 AnalyticsReportResultCountries = TypedDict("AnalyticsReportResultCountries", {
     "rows": Union[List[Any], Dict[str, Any]],
     "distinct": float,
@@ -820,6 +845,7 @@ AnalyticsReportResult = TypedDict("AnalyticsReportResult", {
     "campaignSales": Union[List[Any], Dict[str, Any]],
     "engines": AnalyticsReportResultEngines,
     "affiliates": Union[List[Any], Dict[str, Any]],
+    "sold": AnalyticsReportResultSold,
     "countries": AnalyticsReportResultCountries,
     "cities": AnalyticsReportResultCities,
 })
@@ -7034,6 +7060,8 @@ FinanceProfitResultProductsItem = TypedDict("FinanceProfitResultProductsItem", {
     "name": str,
     "image": Any,
     "expenses": float,
+    "costAmount": Any,
+    "costPercent": Any,
     "variants": List[FinanceProfitResultProductsItemVariantsItem],
     "sold": float,
     "sales": float,
