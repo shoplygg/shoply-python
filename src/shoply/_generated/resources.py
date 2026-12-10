@@ -5760,7 +5760,7 @@ class CartRecovery:
     ) -> Page[CartRecoveryCartsItem]:
         """**List carts**
 
-        The checkouts buyers left in the period, newest first, 25 a page, each with where it stands. A cart's `id` is its checkout's order ID. `state` is `waiting` (its first email is to come, `note` says when), `not_emailed` (it will not be written to, `note` says why), `first`, `declined` or `second` (the email it last had), `recovered`, `unsubscribed`, or `stopped` (let go with nothing sent). `emailedAt` and `secondEmailAt` are when its emails went, `couponCode` the second email's coupon, `clickedAt` when a browser first opened its button, and `recoveredOrderId` and `recoveredAt` the order that paid: the cart's own, or the checkout its button opened.
+        The checkouts buyers left in the period, newest first, 25 a page, each with where it stands. A cart's `id` is its checkout's order ID. `state` is `waiting` (its first email is to come, `note` says when), `not_emailed` (it will not be written to, `note` says why), `first`, `declined` or `second` (the email it last had), `recovered` (paid after its buyer came through an email's button), `paid` (paid since its email without the button, so not recovered), `unsubscribed`, or `stopped` (let go with nothing sent). `emailedAt` and `secondEmailAt` are when its emails went, `couponCode` the second email's coupon, `clickedAt` when its buyer first came through its button (a browser opening it, or the checkout it led to loading), and `recoveredOrderId` and `recoveredAt` the order that paid: the cart's own, or the checkout its button opened.
 
         Needs the `recovery.read` permission (Read Cart Recovery).
 
@@ -9316,6 +9316,7 @@ class Finance:
         amount: Optional[float] = None,
         percent: Optional[float] = None,
         applyToPast: Optional[bool] = None,
+        rewritePast: Optional[bool] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -9323,7 +9324,7 @@ class Finance:
     ) -> FinanceSetCostResult:
         """**Set a variant's cost**
 
-        What one sale of a variant costs the store, as an amount or as a share of what it sold for: what the buyer paid for it, after its sale price and discounts, without tax. Send neither to clear it. The cost is stamped onto each order line when the order is paid, so a later change does not rewrite old months. Refused with `business_details_required` until the store has its business details.
+        What one sale of a variant costs the store, as an amount or as a share of what it sold for: what the buyer paid for it, after its sale price and discounts, without tax. Send neither to clear it. The cost is stamped onto each order line when the order is paid, so a later change does not rewrite old months unless `rewritePast` is sent. `past` in the answer is how many lines already sold have no cost, and `pastDiffering` how many have another than the variant's cost gives now, or one where it has none. Refused with `business_details_required` until the store has its business details.
 
         Needs the `finance.write` permission (Change Finance).
 
@@ -9331,10 +9332,11 @@ class Finance:
             amount: The cost of one, in the store's currency.
             percent: Or the cost as a percent of what each one sold for.
             applyToPast: Whether to give this cost to the lines already sold that have none. `past` in the answer says how many such lines there are. Left out, it is false.
+            rewritePast: Whether to give the variant's cost as it is now to every line already sold, replacing the cost each was stamped with: its product's where the variant has none, and none where neither has one. `pastDiffering` in the answer says how many it would change. Left out, it is false.
 
         Docs: https://docs.shoply.gg/api-reference/finance/set-a-variants-cost
         """
-        return cast("FinanceSetCostResult", self._caller._call("finance.setCost", [variant_id], {"amount": amount, "percent": percent, "applyToPast": applyToPast}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("FinanceSetCostResult", self._caller._call("finance.setCost", [variant_id], {"amount": amount, "percent": percent, "applyToPast": applyToPast, "rewritePast": rewritePast}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def paymentCosts(
         self,

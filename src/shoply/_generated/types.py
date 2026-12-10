@@ -7191,6 +7191,7 @@ FinanceSetCostResult = TypedDict("FinanceSetCostResult", {
     "costPercent": Any,
     "stamped": float,
     "past": float,
+    "pastDiffering": float,
 })
 
 FinancePaymentCostsResultRatesItem = TypedDict("FinancePaymentCostsResultRatesItem", {
