@@ -670,6 +670,7 @@ AnalyticsReportResultRange = TypedDict("AnalyticsReportResultRange", {
     "days": float,
     "timezone": str,
     "inProgress": bool,
+    "comparedUntil": Any,
 })
 
 AnalyticsReportResultTotals = TypedDict("AnalyticsReportResultTotals", {
@@ -6077,14 +6078,14 @@ ResellerProductsPickableResultItem = TypedDict("ResellerProductsPickableResultIt
     "price": float,
 })
 
-ResellerProductsBadgesResult6f111715C31b4113Be3b7a126aaedb93Item = TypedDict("ResellerProductsBadgesResult6f111715C31b4113Be3b7a126aaedb93Item", {
+ResellerProductsBadgesResultD74e9b77Bcaf4710Acc1Bf145287a399Item = TypedDict("ResellerProductsBadgesResultD74e9b77Bcaf4710Acc1Bf145287a399Item", {
     "label": str,
     "color": str,
     "kind": str,
 })
 
 ResellerProductsBadgesResult = TypedDict("ResellerProductsBadgesResult", {
-    "6f111715-c31b-4113-be3b-7a126aaedb93": List[ResellerProductsBadgesResult6f111715C31b4113Be3b7a126aaedb93Item],
+    "d74e9b77-bcaf-4710-acc1-bf145287a399": List[ResellerProductsBadgesResultD74e9b77Bcaf4710Acc1Bf145287a399Item],
 })
 
 ResellerTiersListResultItem = TypedDict("ResellerTiersListResultItem", {

@@ -470,7 +470,7 @@ from .types import (
     ResellerOrdersGetResultReseller,
     ResellerOrdersListItem,
     ResellerProductsBadgesResult,
-    ResellerProductsBadgesResult6f111715C31b4113Be3b7a126aaedb93Item,
+    ResellerProductsBadgesResultD74e9b77Bcaf4710Acc1Bf145287a399Item,
     ResellerProductsListResultItem,
     ResellerProductsPickableResultItem,
     ResellerProductsSaveResultItem,
