@@ -6681,6 +6681,10 @@ class Affiliates:
     def list(
         self,
         *,
+        range: Optional[str] = None,
+        from_: Optional[str] = None,
+        to: Optional[str] = None,
+        tz: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -6688,13 +6692,19 @@ class Affiliates:
     ) -> List[AffiliatesListResultItem]:
         """**List affiliates**
 
-        Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. A store holds up to 500, so the list is not paged.
+        Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. A store holds up to 500, so the list is not paged. With a `range`, `clicks`, `orders`, `revenue`, `earned`, `paidOut` and `paidAsCredit` are what happened in that period, and `meta.referred` counts the referred orders placed in it; `balance` and `requested` are what is owed now, whatever the period.
 
         Needs the `affiliates.read` permission (Read Affiliates).
 
+        Args:
+            range: The period: `today`, `yesterday`, `7d`, `30d`, `this_week`, `last_week`, `this_month`, `last_month`, `this_year`, `custom` with `from` and `to`, or `all`. Left out, it is "all".
+            from_: With `range` `custom`: the first day, as YYYY-MM-DD.
+            to: With `range` `custom`: the last day, as YYYY-MM-DD.
+            tz: The time zone the days are read in, as an IANA name. Left out, UTC.
+
         Docs: https://docs.shoply.gg/api-reference/affiliates/list-affiliates
         """
-        return cast("List[AffiliatesListResultItem]", self._caller._call("affiliates.list", [], {}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("List[AffiliatesListResultItem]", self._caller._call("affiliates.list", [], {"range": range, "from": from_, "to": to, "tz": tz}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def create(
         self,
@@ -6828,6 +6838,10 @@ class Affiliates:
         page: Optional[int] = None,
         perPage: Optional[int] = None,
         affiliate: Optional[str] = None,
+        range: Optional[str] = None,
+        from_: Optional[str] = None,
+        to: Optional[str] = None,
+        tz: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -6843,10 +6857,14 @@ class Affiliates:
             page: Which page of the list. The first is 1. Left out, it is 1.
             perPage: How many a page holds. Left out, it is 25.
             affiliate: Only one affiliate's orders, by the affiliate's ID.
+            range: Only orders placed in this period: `today`, `yesterday`, `7d`, `30d`, `this_week`, `last_week`, `this_month`, `last_month`, `this_year`, `custom` with `from` and `to`, or `all`. Left out, it is "all".
+            from_: With `range` `custom`: the first day, as YYYY-MM-DD.
+            to: With `range` `custom`: the last day, as YYYY-MM-DD.
+            tz: The time zone the days are read in, as an IANA name. Left out, UTC.
 
         Docs: https://docs.shoply.gg/api-reference/affiliates/list-referred-orders
         """
-        return cast("Page[Any]", self._caller._call("affiliates.orders", [], {"page": page, "perPage": perPage, "affiliate": affiliate}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("Page[Any]", self._caller._call("affiliates.orders", [], {"page": page, "perPage": perPage, "affiliate": affiliate, "range": range, "from": from_, "to": to, "tz": tz}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def payouts(
         self,
