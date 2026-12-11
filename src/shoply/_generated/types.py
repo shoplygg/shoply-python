@@ -3498,6 +3498,7 @@ OrdersShowResult = TypedDict("OrdersShowResult", {
     "items": List[OrdersShowResultItemsItem],
     "refund": OrdersShowResultRefund,
     "credited": Any,
+    "checkoutUrl": str,
     "productSlug": str,
     "imageUrl": Any,
     "customer": OrdersShowResultCustomer,
@@ -6078,14 +6079,14 @@ ResellerProductsPickableResultItem = TypedDict("ResellerProductsPickableResultIt
     "price": float,
 })
 
-ResellerProductsBadgesResultD74e9b77Bcaf4710Acc1Bf145287a399Item = TypedDict("ResellerProductsBadgesResultD74e9b77Bcaf4710Acc1Bf145287a399Item", {
+ResellerProductsBadgesResult5536de23561843188f9a007de6c55c1eItem = TypedDict("ResellerProductsBadgesResult5536de23561843188f9a007de6c55c1eItem", {
     "label": str,
     "color": str,
     "kind": str,
 })
 
 ResellerProductsBadgesResult = TypedDict("ResellerProductsBadgesResult", {
-    "d74e9b77-bcaf-4710-acc1-bf145287a399": List[ResellerProductsBadgesResultD74e9b77Bcaf4710Acc1Bf145287a399Item],
+    "5536de23-5618-4318-8f9a-007de6c55c1e": List[ResellerProductsBadgesResult5536de23561843188f9a007de6c55c1eItem],
 })
 
 ResellerTiersListResultItem = TypedDict("ResellerTiersListResultItem", {

@@ -470,7 +470,7 @@ from .types import (
     ResellerOrdersGetResultReseller,
     ResellerOrdersListItem,
     ResellerProductsBadgesResult,
-    ResellerProductsBadgesResultD74e9b77Bcaf4710Acc1Bf145287a399Item,
+    ResellerProductsBadgesResult5536de23561843188f9a007de6c55c1eItem,
     ResellerProductsListResultItem,
     ResellerProductsPickableResultItem,
     ResellerProductsSaveResultItem,
@@ -6692,7 +6692,7 @@ class Affiliates:
     ) -> List[AffiliatesListResultItem]:
         """**List affiliates**
 
-        Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. A store holds up to 500, so the list is not paged. With a `range`, `clicks`, `orders`, `revenue`, `earned`, `paidOut` and `paidAsCredit` are what happened in that period, and `meta.referred` counts the referred orders placed in it; `balance` and `requested` are what is owed now, whatever the period.
+        Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. The list is not paged: every affiliate is in one answer, up to the 10,000 a store may hold. With a `range`, `clicks`, `orders`, `revenue`, `earned`, `paidOut` and `paidAsCredit` are what happened in that period, and `meta.referred` counts the referred orders placed in it; `balance` and `requested` are what is owed now, whatever the period.
 
         Needs the `affiliates.read` permission (Read Affiliates).
 
@@ -6727,7 +6727,7 @@ class Affiliates:
 
         Args:
             customer: The customer's email address. Required.
-            code: What their link ends in: 2 to 40 letters, digits and dashes. One affiliate a code in a store.
+            code: What their link ends in: 2 to 40 letters, digits, dashes and underscores, a dash or an underscore never first or last. One affiliate a code in a store.
             commission: The share of each order they earn, in percent: above 0, up to 90. It is taken on what the buyer paid for the products, after every discount, before fees and tax.
             discount: What their link takes off for the buyer, in percent: 0 to 90. Left out, it is 0.
             active: Whether their link works. Switched off, it takes nothing off and earns nothing.
@@ -6757,7 +6757,7 @@ class Affiliates:
         Needs the `affiliates.write` permission (Change Affiliates).
 
         Args:
-            code: What their link ends in: 2 to 40 letters, digits and dashes. One affiliate a code in a store.
+            code: What their link ends in: 2 to 40 letters, digits, dashes and underscores, a dash or an underscore never first or last. One affiliate a code in a store.
             commission: The share of each order they earn, in percent: above 0, up to 90. It is taken on what the buyer paid for the products, after every discount, before fees and tax.
             discount: What their link takes off for the buyer, in percent: 0 to 90. Left out, it is 0.
             active: Whether their link works. Switched off, it takes nothing off and earns nothing.
@@ -10717,7 +10717,7 @@ class CustomerAffiliate:
         It is counted for the buyer's token: 30 changes in ten minutes.
 
         Args:
-            code: What the link ends in: letters, digits and dashes, as long as `limits` on the affiliate page says. One affiliate a code in a store. Required.
+            code: What the link ends in: letters, digits, dashes and underscores, a dash or an underscore never first or last, as long as `limits` on the affiliate page says. One affiliate a code in a store. Required.
 
         Docs: https://docs.shoply.gg/api-reference/customer-api/change-the-links-code
         """
