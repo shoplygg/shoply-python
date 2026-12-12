@@ -5059,6 +5059,8 @@ AffiliatesListResultItem = TypedDict("AffiliatesListResultItem", {
     "joinedThemselves": bool,
     "dateCreated": str,
     "version": str,
+    "standing": str,
+    "highPerformer": bool,
 })
 
 AffiliatesCreateResult = TypedDict("AffiliatesCreateResult", {
@@ -5081,6 +5083,8 @@ AffiliatesCreateResult = TypedDict("AffiliatesCreateResult", {
     "joinedThemselves": bool,
     "dateCreated": str,
     "version": str,
+    "standing": str,
+    "highPerformer": bool,
 })
 
 AffiliatesUpdateResult = TypedDict("AffiliatesUpdateResult", {
@@ -5103,6 +5107,8 @@ AffiliatesUpdateResult = TypedDict("AffiliatesUpdateResult", {
     "joinedThemselves": bool,
     "dateCreated": str,
     "version": str,
+    "standing": str,
+    "highPerformer": bool,
 })
 
 AffiliatesDeleteResultItem = TypedDict("AffiliatesDeleteResultItem", {
@@ -5125,6 +5131,8 @@ AffiliatesDeleteResultItem = TypedDict("AffiliatesDeleteResultItem", {
     "joinedThemselves": bool,
     "dateCreated": str,
     "version": str,
+    "standing": str,
+    "highPerformer": bool,
 })
 
 AffiliatesSetBalanceResult = TypedDict("AffiliatesSetBalanceResult", {
@@ -5147,6 +5155,8 @@ AffiliatesSetBalanceResult = TypedDict("AffiliatesSetBalanceResult", {
     "joinedThemselves": bool,
     "dateCreated": str,
     "version": str,
+    "standing": str,
+    "highPerformer": bool,
 })
 
 AffiliatesHistoryResultChangesItem = TypedDict("AffiliatesHistoryResultChangesItem", {
@@ -6079,14 +6089,14 @@ ResellerProductsPickableResultItem = TypedDict("ResellerProductsPickableResultIt
     "price": float,
 })
 
-ResellerProductsBadgesResult5536de23561843188f9a007de6c55c1eItem = TypedDict("ResellerProductsBadgesResult5536de23561843188f9a007de6c55c1eItem", {
+ResellerProductsBadgesResultF021c184Fd6c4c7e8a8518706836c26cItem = TypedDict("ResellerProductsBadgesResultF021c184Fd6c4c7e8a8518706836c26cItem", {
     "label": str,
     "color": str,
     "kind": str,
 })
 
 ResellerProductsBadgesResult = TypedDict("ResellerProductsBadgesResult", {
-    "5536de23-5618-4318-8f9a-007de6c55c1e": List[ResellerProductsBadgesResult5536de23561843188f9a007de6c55c1eItem],
+    "f021c184-fd6c-4c7e-8a85-18706836c26c": List[ResellerProductsBadgesResultF021c184Fd6c4c7e8a8518706836c26cItem],
 })
 
 ResellerTiersListResultItem = TypedDict("ResellerTiersListResultItem", {

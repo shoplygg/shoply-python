@@ -470,7 +470,7 @@ from .types import (
     ResellerOrdersGetResultReseller,
     ResellerOrdersListItem,
     ResellerProductsBadgesResult,
-    ResellerProductsBadgesResult5536de23561843188f9a007de6c55c1eItem,
+    ResellerProductsBadgesResultF021c184Fd6c4c7e8a8518706836c26cItem,
     ResellerProductsListResultItem,
     ResellerProductsPickableResultItem,
     ResellerProductsSaveResultItem,
@@ -6692,7 +6692,7 @@ class Affiliates:
     ) -> List[AffiliatesListResultItem]:
         """**List affiliates**
 
-        Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. The list is not paged: every affiliate is in one answer, up to the 10,000 a store may hold. With a `range`, `clicks`, `orders`, `revenue`, `earned`, `paidOut` and `paidAsCredit` are what happened in that period, and `meta.referred` counts the referred orders placed in it; `balance` and `requested` are what is owed now, whatever the period.
+        Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. The list is not paged: every affiliate is in one answer, up to the 10,000 a store may hold. With a `range`, `clicks`, `orders`, `revenue`, `earned`, `paidOut` and `paidAsCredit` are what happened in that period, and `meta.referred` counts the referred orders placed in it; `balance` and `requested` are what is owed now, whatever the period. Each affiliate's `standing` is whatever the period: `new` with no order yet, `active` with one in the last 30 days, or `inactive` with orders before and none since; `highPerformer` is true once they have brought 100 in the store's currency, or 10 orders, in all. `meta.totals.standings` counts each, and `meta.totals.joined` how many affiliates were made in the period (null with none). An affiliate Platform Migration brought from Komerza counts the orders they referred there, at what Komerza counted each as and what it earned them, and its payouts are payouts paid.
 
         Needs the `affiliates.read` permission (Read Affiliates).
 
@@ -6849,7 +6849,7 @@ class Affiliates:
     ) -> Page[Any]:
         """**List referred orders**
 
-        The orders that came through affiliates' links, newest first, each with what it earned. `state` is `credited` (paid, and the commission is on the affiliate's balance), `waiting` (not paid yet), `back` (refunded or charged back, and the commission taken back) or `imported` (brought by Platform Migration, referred and paid on the platform it came from, and earning nothing here, its `commission` 0).
+        The orders that came through affiliates' links, newest first, each with what it earned. `state` is `credited` (paid, and the commission is on the affiliate's balance), `waiting` (not paid yet), `back` (refunded or charged back, and the commission taken back) or `imported` (brought by Platform Migration, referred and paid on the platform it came from, and earning nothing here: its `commission` is what it earned them there where the platform said what the order came to, as Komerza does, and 0 where it did not).
 
         Needs the `affiliates.read` permission (Read Affiliates).
 
@@ -6879,7 +6879,7 @@ class Affiliates:
     ) -> Page[Any]:
         """**List payout requests**
 
-        The payouts affiliates have asked for, the ones still waiting first. A payout is a request and a record: the affiliate says how they want to be paid, and the store pays it itself. Shoply sends no money.
+        The payouts affiliates have asked for, the ones still waiting first. A payout is a request and a record: the affiliate says how they want to be paid, and the store pays it itself. Shoply sends no money. One Platform Migration brought is a payout paid on the platform it came from, `importedFrom` naming it (null on every other), asked for nowhere here and moving no balance.
 
         Needs the `affiliates.read` permission (Read Affiliates).
 
