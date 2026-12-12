@@ -21,9 +21,14 @@ from .types import (
     AllowlistSetEnabledResult,
     AllowlistUpdateResult,
     AnalyticsLiveResult,
+    AnalyticsLiveResultCountriesItem,
     AnalyticsLiveResultHome,
+    AnalyticsLiveResultLatestItem,
     AnalyticsLiveResultNow,
     AnalyticsLiveResultToday,
+    AnalyticsLiveResultTodayChange,
+    AnalyticsLiveResultTopLocationsItem,
+    AnalyticsLiveResultVisitorsItem,
     AnalyticsOverviewResult,
     AnalyticsOverviewResultChange,
     AnalyticsOverviewResultCustomerSeries,
@@ -55,12 +60,18 @@ from .types import (
     AnalyticsReportResultCampaigns,
     AnalyticsReportResultChange,
     AnalyticsReportResultChannels,
+    AnalyticsReportResultChannelsRowsItem,
     AnalyticsReportResultCities,
+    AnalyticsReportResultCitiesRowsItem,
     AnalyticsReportResultCountries,
+    AnalyticsReportResultCountriesRowsItem,
     AnalyticsReportResultDevices,
+    AnalyticsReportResultDevicesRowsItem,
     AnalyticsReportResultEngines,
     AnalyticsReportResultExit,
+    AnalyticsReportResultExitRowsItem,
     AnalyticsReportResultLanding,
+    AnalyticsReportResultLandingRowsItem,
     AnalyticsReportResultPages,
     AnalyticsReportResultPrevious,
     AnalyticsReportResultRange,
@@ -69,6 +80,7 @@ from .types import (
     AnalyticsReportResultSeriesPointsItem,
     AnalyticsReportResultSold,
     AnalyticsReportResultSoldAll,
+    AnalyticsReportResultSoldChannelsItem,
     AnalyticsReportResultSoldNoVisit,
     AnalyticsReportResultSources,
     AnalyticsReportResultStore,
@@ -470,7 +482,7 @@ from .types import (
     ResellerOrdersGetResultReseller,
     ResellerOrdersListItem,
     ResellerProductsBadgesResult,
-    ResellerProductsBadgesResultF021c184Fd6c4c7e8a8518706836c26cItem,
+    ResellerProductsBadgesResultA4e4401b83e5458f9859Beb5a02617ecItem,
     ResellerProductsListResultItem,
     ResellerProductsPickableResultItem,
     ResellerProductsSaveResultItem,
@@ -1583,7 +1595,7 @@ class Analytics:
     ) -> AnalyticsLiveResult:
         """**Get the live view**
 
-        What is happening on the store now: who is on it and where, the checkouts and orders of the last ten minutes, and the day's running totals.
+        What is happening on the store now: who is on it and where, the checkouts and orders of the last five minutes, the newest sales, and the day so far by country, with its totals against yesterday by the same time.
 
         Needs the `analytics.read` permission (Read Analytics).
 
@@ -1604,7 +1616,7 @@ class Analytics:
     ) -> AnalyticsVisitorsNowResult:
         """**Get visitors now**
 
-        How many visitors are on the store now: one number, counted over the last ten minutes.
+        How many visitors are on the store now: one number, counted over the last five minutes.
 
         Needs the `analytics.read` permission (Read Analytics).
 

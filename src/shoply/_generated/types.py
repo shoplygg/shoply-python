@@ -742,18 +742,42 @@ AnalyticsReportResultPages = TypedDict("AnalyticsReportResultPages", {
     "retentionDays": float,
 })
 
+AnalyticsReportResultLandingRowsItem = TypedDict("AnalyticsReportResultLandingRowsItem", {
+    "key": str,
+    "sessions": float,
+    "share": float,
+    "bounceRate": float,
+    "avgEngagedSeconds": float,
+})
+
 AnalyticsReportResultLanding = TypedDict("AnalyticsReportResultLanding", {
-    "rows": Union[List[Any], Dict[str, Any]],
+    "rows": List[AnalyticsReportResultLandingRowsItem],
     "distinct": float,
+})
+
+AnalyticsReportResultExitRowsItem = TypedDict("AnalyticsReportResultExitRowsItem", {
+    "key": str,
+    "sessions": float,
+    "share": float,
+    "bounceRate": float,
+    "avgEngagedSeconds": float,
 })
 
 AnalyticsReportResultExit = TypedDict("AnalyticsReportResultExit", {
-    "rows": Union[List[Any], Dict[str, Any]],
+    "rows": List[AnalyticsReportResultExitRowsItem],
     "distinct": float,
 })
 
+AnalyticsReportResultChannelsRowsItem = TypedDict("AnalyticsReportResultChannelsRowsItem", {
+    "key": str,
+    "sessions": float,
+    "share": float,
+    "bounceRate": float,
+    "avgEngagedSeconds": float,
+})
+
 AnalyticsReportResultChannels = TypedDict("AnalyticsReportResultChannels", {
-    "rows": Union[List[Any], Dict[str, Any]],
+    "rows": List[AnalyticsReportResultChannelsRowsItem],
     "distinct": float,
 })
 
@@ -762,8 +786,16 @@ AnalyticsReportResultReferrers = TypedDict("AnalyticsReportResultReferrers", {
     "distinct": float,
 })
 
+AnalyticsReportResultDevicesRowsItem = TypedDict("AnalyticsReportResultDevicesRowsItem", {
+    "key": str,
+    "sessions": float,
+    "share": float,
+    "bounceRate": float,
+    "avgEngagedSeconds": float,
+})
+
 AnalyticsReportResultDevices = TypedDict("AnalyticsReportResultDevices", {
-    "rows": Union[List[Any], Dict[str, Any]],
+    "rows": List[AnalyticsReportResultDevicesRowsItem],
     "distinct": float,
 })
 
@@ -792,6 +824,16 @@ AnalyticsReportResultEngines = TypedDict("AnalyticsReportResultEngines", {
     "sessions": float,
 })
 
+AnalyticsReportResultSoldChannelsItem = TypedDict("AnalyticsReportResultSoldChannelsItem", {
+    "sessions": float,
+    "key": str,
+    "orders": float,
+    "revenue": float,
+    "previousRevenue": float,
+    "conversionRate": float,
+    "change": Any,
+})
+
 AnalyticsReportResultSoldNoVisit = TypedDict("AnalyticsReportResultSoldNoVisit", {
     "orders": float,
     "revenue": float,
@@ -808,7 +850,7 @@ AnalyticsReportResultSoldAll = TypedDict("AnalyticsReportResultSoldAll", {
 })
 
 AnalyticsReportResultSold = TypedDict("AnalyticsReportResultSold", {
-    "channels": Union[List[Any], Dict[str, Any]],
+    "channels": List[AnalyticsReportResultSoldChannelsItem],
     "websites": Union[List[Any], Dict[str, Any]],
     "campaigns": Union[List[Any], Dict[str, Any]],
     "affiliates": Union[List[Any], Dict[str, Any]],
@@ -816,13 +858,35 @@ AnalyticsReportResultSold = TypedDict("AnalyticsReportResultSold", {
     "all": AnalyticsReportResultSoldAll,
 })
 
+AnalyticsReportResultCountriesRowsItem = TypedDict("AnalyticsReportResultCountriesRowsItem", {
+    "key": str,
+    "sessions": float,
+    "share": float,
+    "bounceRate": float,
+    "avgEngagedSeconds": float,
+    "name": str,
+    "latitude": float,
+    "longitude": float,
+})
+
 AnalyticsReportResultCountries = TypedDict("AnalyticsReportResultCountries", {
-    "rows": Union[List[Any], Dict[str, Any]],
+    "rows": List[AnalyticsReportResultCountriesRowsItem],
     "distinct": float,
 })
 
+AnalyticsReportResultCitiesRowsItem = TypedDict("AnalyticsReportResultCitiesRowsItem", {
+    "city": str,
+    "region": Any,
+    "countryCode": str,
+    "country": str,
+    "sessions": float,
+    "share": float,
+    "latitude": float,
+    "longitude": float,
+})
+
 AnalyticsReportResultCities = TypedDict("AnalyticsReportResultCities", {
-    "rows": Union[List[Any], Dict[str, Any]],
+    "rows": List[AnalyticsReportResultCitiesRowsItem],
 })
 
 AnalyticsReportResult = TypedDict("AnalyticsReportResult", {
@@ -865,13 +929,70 @@ AnalyticsLiveResultNow = TypedDict("AnalyticsLiveResultNow", {
     "purchased": float,
 })
 
+AnalyticsLiveResultTodayChange = TypedDict("AnalyticsLiveResultTodayChange", {
+    "revenue": Any,
+    "orders": Any,
+    "visitors": Any,
+})
+
 AnalyticsLiveResultToday = TypedDict("AnalyticsLiveResultToday", {
     "sessions": float,
+    "visitors": float,
     "views": float,
     "orders": float,
     "revenue": float,
     "from": str,
     "timezone": str,
+    "change": AnalyticsLiveResultTodayChange,
+})
+
+AnalyticsLiveResultVisitorsItem = TypedDict("AnalyticsLiveResultVisitorsItem", {
+    "latitude": float,
+    "longitude": float,
+    "approximate": bool,
+    "id": float,
+    "countryCode": str,
+    "country": str,
+    "city": str,
+    "region": Any,
+    "device": str,
+    "carted": bool,
+    "views": float,
+    "ageSeconds": float,
+    "idleSeconds": float,
+    "path": str,
+    "source": Any,
+})
+
+AnalyticsLiveResultLatestItem = TypedDict("AnalyticsLiveResultLatestItem", {
+    "latitude": Any,
+    "longitude": Any,
+    "approximate": bool,
+    "id": str,
+    "productName": str,
+    "itemCount": float,
+    "amount": float,
+    "currency": str,
+    "countryCode": Any,
+    "country": Any,
+    "city": Any,
+    "ageSeconds": float,
+})
+
+AnalyticsLiveResultCountriesItem = TypedDict("AnalyticsLiveResultCountriesItem", {
+    "countryCode": str,
+    "country": str,
+    "visitors": float,
+    "latitude": float,
+    "longitude": float,
+})
+
+AnalyticsLiveResultTopLocationsItem = TypedDict("AnalyticsLiveResultTopLocationsItem", {
+    "countryCode": str,
+    "country": str,
+    "sessions": float,
+    "latitude": float,
+    "longitude": float,
 })
 
 AnalyticsLiveResult = TypedDict("AnalyticsLiveResult", {
@@ -880,10 +1001,12 @@ AnalyticsLiveResult = TypedDict("AnalyticsLiveResult", {
     "home": AnalyticsLiveResultHome,
     "now": AnalyticsLiveResultNow,
     "today": AnalyticsLiveResultToday,
-    "visitors": Union[List[Any], Dict[str, Any]],
+    "visitors": List[AnalyticsLiveResultVisitorsItem],
     "orders": Union[List[Any], Dict[str, Any]],
+    "latest": List[AnalyticsLiveResultLatestItem],
+    "countries": List[AnalyticsLiveResultCountriesItem],
     "topPages": Union[List[Any], Dict[str, Any]],
-    "topLocations": Union[List[Any], Dict[str, Any]],
+    "topLocations": List[AnalyticsLiveResultTopLocationsItem],
 })
 
 AnalyticsVisitorsNowResult = TypedDict("AnalyticsVisitorsNowResult", {
@@ -6089,14 +6212,14 @@ ResellerProductsPickableResultItem = TypedDict("ResellerProductsPickableResultIt
     "price": float,
 })
 
-ResellerProductsBadgesResultF021c184Fd6c4c7e8a8518706836c26cItem = TypedDict("ResellerProductsBadgesResultF021c184Fd6c4c7e8a8518706836c26cItem", {
+ResellerProductsBadgesResultA4e4401b83e5458f9859Beb5a02617ecItem = TypedDict("ResellerProductsBadgesResultA4e4401b83e5458f9859Beb5a02617ecItem", {
     "label": str,
     "color": str,
     "kind": str,
 })
 
 ResellerProductsBadgesResult = TypedDict("ResellerProductsBadgesResult", {
-    "f021c184-fd6c-4c7e-8a85-18706836c26c": List[ResellerProductsBadgesResultF021c184Fd6c4c7e8a8518706836c26cItem],
+    "a4e4401b-83e5-458f-9859-beb5a02617ec": List[ResellerProductsBadgesResultA4e4401b83e5458f9859Beb5a02617ecItem],
 })
 
 ResellerTiersListResultItem = TypedDict("ResellerTiersListResultItem", {
