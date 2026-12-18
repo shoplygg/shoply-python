@@ -2526,7 +2526,7 @@ class Products:
     ) -> Page[ProductsListItem]:
         """**List products**
 
-        The store's products, in the store's own order, each with its variants, pictures, categories and stock counts. A store holds as many as its plan does, up to 1,000: ask for them a page at a time with `page` or `perPage`, and `pages` and `total` say how many there are. With neither, every product, in one answer.
+        The store's products, in the store's own order, each with its variants, pictures, categories and stock counts. A store holds as many as its plan does, up to 1,000: ask for them a page at a time with `page` or `perPage`, and `pages` and `total` say how many there are. With neither, every product, in one answer. The delivery instructions, the product's and each variant's, are sent only to a key with `stock.read` as well: without it each is empty, and the product says `goodsHidden`.
 
         Needs the `products.read` permission (Read Products).
 
@@ -2580,7 +2580,7 @@ class Products:
             slug: The last part of its address on the storefront. Left out, it is made from the name.
             description: What the product page says. Plain text with a few marks: a line that starts with `#` is a heading, one that starts with `-` is a point of a list, a blank line ends a paragraph, and `**bold**` and backticks for code work inside a line.
             visibility: `public` is listed and can be bought. `unlisted` can be bought by whoever has its link. `private` cannot be bought. `on_hold` is listed as a public product is and cannot be bought: its page says it is on hold, and every checkout refuses it. Left out, it is "public".
-            deliveryInstructions: Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is.
+            deliveryInstructions: Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. Read and changed with `stock.read` as well: from a key without it, text that isn't empty is refused, and empty or left out keeps what is there.
             categoryIds: The categories it is in. Left out on an update, they stay as they are.
             isBestSeller: Whether the storefront marks it as a best seller. Left out, it is false.
             badges: Up to 3 short labels on the product. Left out on an update, they stay as they are.
@@ -2609,7 +2609,7 @@ class Products:
     ) -> ProductsShowResult:
         """**Get a product**
 
-        One product, with everything its editor shows.
+        One product, with everything its editor shows. Its delivery instructions, and each variant's, are sent only to a key with `stock.read` as well: without it each is empty, and the product says `goodsHidden`.
 
         Needs the `products.read` permission (Read Products).
 
@@ -2659,7 +2659,7 @@ class Products:
             slug: The last part of its address on the storefront. Left out, it is made from the name.
             description: What the product page says. Plain text with a few marks: a line that starts with `#` is a heading, one that starts with `-` is a point of a list, a blank line ends a paragraph, and `**bold**` and backticks for code work inside a line.
             visibility: `public` is listed and can be bought. `unlisted` can be bought by whoever has its link. `private` cannot be bought. `on_hold` is listed as a public product is and cannot be bought: its page says it is on hold, and every checkout refuses it. Left out, it is "public".
-            deliveryInstructions: Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is.
+            deliveryInstructions: Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. Read and changed with `stock.read` as well: from a key without it, text that isn't empty is refused, and empty or left out keeps what is there.
             categoryIds: The categories it is in. Left out on an update, they stay as they are.
             isBestSeller: Whether the storefront marks it as a best seller. Left out, it is false.
             badges: Up to 3 short labels on the product. Left out on an update, they stay as they are.
@@ -2768,7 +2768,7 @@ class Products:
             visibility: A visibility for all of them.
             isBestSeller: Whether all of them are marked as best sellers.
             paymentMethods: A payment method's name, and `block` or `allow`. `block` adds the method to each product's blocked list. `allow` takes it off the product and off every variant of it.
-            deliveryInstructions: Instructions for every variant of all of them, up to 20,000 characters, in place of what each has. Empty takes them off. A variant's own instructions are not touched.
+            deliveryInstructions: Instructions for every variant of all of them, up to 20,000 characters, in place of what each has. Empty takes them off. A variant's own instructions are not touched. Needs `stock.read` as well.
             discordRoles: A Discord role as `server ID:role ID`, and `give` or `stop`. `give` adds it to what every variant of each product gives. `stop` takes it off the product and off every variant of it.
             discordLinking: Whether buyers of all of them must link their Discord at checkout, for the whole product.
 
@@ -4072,6 +4072,8 @@ class Orders:
 
         Send an `Idempotency-Key` with this request. The order is marked refunded only once the payment provider has said the money is on its way, or the buyer has been credited.
 
+        A refund that adds to the buyer's balance needs the `customers.balance` permission as well: one to `balance`, and any refund of an order their balance paid part of (`refund.fromBalance`), since that part always goes back to it. Without it the answer is 403 `missing_scope`, and nothing is refunded.
+
         A refund does not end a subscription the order started or renews: it carries on and renews as before, unless `cancelSubscription` says to cancel it too. Which subscription that is, while it is running, is `refund.subscription` on the order.
 
         Needs the `orders.refund` permission (Refund Orders).
@@ -4091,6 +4093,8 @@ class Orders:
         order_id: str,
         *,
         itemIds: Optional[List[int]] = None,
+        replace: Optional[List[Dict[str, Any]]] = None,
+        keysOff: Optional[bool] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -4100,9 +4104,11 @@ class Orders:
 
         Gives the buyer fresh license keys for the order's lines and emails them. The keys those lines held before are revoked, not returned to stock, so this costs stock: it is for a key that did not work.
 
+        With `replace`, it sends other products in place of the lines named in `itemIds`: each is added to the order as a line of its own at no charge, delivered as that product delivers (keys, files, instructions or your delivery endpoint), and emailed. The order's total stays as it is, and the lines sent are not counted as sold. The lines replaced keep their keys working unless `keysOff` turns them off. Up to 20 products, and up to 100 of each. Refused with `redelivery_failed` (422) and a `shortfall` if any of them cannot be sent in full: then nothing is sent. In the order, a line sent has `replacementGroup`, and a line replaced has `replacedIn`.
+
         It goes to the order's own email address. Sending an order to another address is done in the dashboard.
 
-        One order is delivered again at most ten times an hour, whoever asks: after that the answer is 429.
+        One order is delivered again at most ten times an hour, whoever asks, a replacement included: after that the answer is 429.
 
         Refused with `access_held` (409) while the buyer's access to the order is taken back: a dispute on it took its keys and files back, or the subscription it belongs to is paused or has ended.
 
@@ -4110,10 +4116,12 @@ class Orders:
 
         Args:
             itemIds: The order's lines to act on, by their IDs. Left out, every line it applies to.
+            replace: Other products to send in place of the lines in `itemIds`, which are then required. Up to 20.
+            keysOff: With `replace`: whether the replaced lines' keys are turned off. They are revoked, as a delivery again revokes them. Left out, it is true.
 
         Docs: https://docs.shoply.gg/api-reference/orders/deliver-an-order-again
         """
-        return cast("OrdersRedeliverResult", self._caller._call("orders.redeliver", [order_id], {"itemIds": itemIds}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("OrdersRedeliverResult", self._caller._call("orders.redeliver", [order_id], {"itemIds": itemIds, "replace": replace, "keysOff": keysOff}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def retryDelivery(
         self,
@@ -6812,7 +6820,7 @@ class Affiliates:
     ) -> AffiliatesSetBalanceResult:
         """**Change an affiliate's balance**
 
-        Adds to, takes from or sets what an affiliate is owed. Send an `Idempotency-Key` with this request.
+        Adds to, takes from or sets what an affiliate is owed. Adding to it and setting it need the `customers.balance` permission as well, since an affiliate may move what they are owed to their balance at the store. Send an `Idempotency-Key` with this request.
 
         Needs the `affiliates.payouts` permission (Answer Payouts).
 
