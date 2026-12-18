@@ -9462,6 +9462,7 @@ CustomerOrdersShowResultLinesItem = TypedDict("CustomerOrdersShowResultLinesItem
     "variantName": str,
     "quantity": float,
     "lineTotal": float,
+    "replacement": bool,
     "imageUrl": Any,
     "productPath": str,
     "delivery": CustomerOrdersShowResultLinesItemDelivery,
