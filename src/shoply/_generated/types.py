@@ -292,6 +292,9 @@ PaymentMethodsListResultItem = TypedDict("PaymentMethodsListResultItem", {
     "fields": List[PaymentMethodsListResultItemFieldsItem],
     "toggles": List[PaymentMethodsListResultItemTogglesItem],
     "unpaidHours": Any,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": Any,
     "updatedAt": Any,
     "version": Any,
 })
@@ -347,6 +350,9 @@ PaymentMethodsSetBalanceResultItem = TypedDict("PaymentMethodsSetBalanceResultIt
     "fields": List[PaymentMethodsSetBalanceResultItemFieldsItem],
     "toggles": List[PaymentMethodsSetBalanceResultItemTogglesItem],
     "unpaidHours": Any,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": Any,
     "updatedAt": Any,
     "version": Any,
 })
@@ -402,6 +408,9 @@ PaymentMethodsSetUnpaidHoursResultItem = TypedDict("PaymentMethodsSetUnpaidHours
     "fields": List[PaymentMethodsSetUnpaidHoursResultItemFieldsItem],
     "toggles": List[PaymentMethodsSetUnpaidHoursResultItemTogglesItem],
     "unpaidHours": Any,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": str,
     "updatedAt": str,
     "version": str,
 })
@@ -457,6 +466,9 @@ PaymentMethodsSetMethodUnpaidHoursResultItem = TypedDict("PaymentMethodsSetMetho
     "fields": List[PaymentMethodsSetMethodUnpaidHoursResultItemFieldsItem],
     "toggles": List[PaymentMethodsSetMethodUnpaidHoursResultItemTogglesItem],
     "unpaidHours": float,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": str,
     "updatedAt": str,
     "version": str,
 })
@@ -2414,6 +2426,9 @@ CustomMethodsListResultItem = TypedDict("CustomMethodsListResultItem", {
     "requiresPicture": bool,
     "enabled": bool,
     "version": str,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": str,
 })
 
 CustomMethodsCreateResult = TypedDict("CustomMethodsCreateResult", {
@@ -2428,6 +2443,9 @@ CustomMethodsCreateResult = TypedDict("CustomMethodsCreateResult", {
     "requiresPicture": bool,
     "enabled": bool,
     "version": str,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": str,
 })
 
 CustomMethodsUpdateResultItem = TypedDict("CustomMethodsUpdateResultItem", {
@@ -2442,6 +2460,9 @@ CustomMethodsUpdateResultItem = TypedDict("CustomMethodsUpdateResultItem", {
     "requiresPicture": bool,
     "enabled": bool,
     "version": str,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": str,
 })
 
 CustomMethodsDeleteResultItem = TypedDict("CustomMethodsDeleteResultItem", {
@@ -2456,6 +2477,9 @@ CustomMethodsDeleteResultItem = TypedDict("CustomMethodsDeleteResultItem", {
     "requiresPicture": bool,
     "enabled": bool,
     "version": str,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": str,
 })
 
 CustomMethodsSetEnabledResultItem = TypedDict("CustomMethodsSetEnabledResultItem", {
@@ -2470,6 +2494,9 @@ CustomMethodsSetEnabledResultItem = TypedDict("CustomMethodsSetEnabledResultItem
     "requiresPicture": bool,
     "enabled": bool,
     "version": str,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": str,
 })
 
 CustomMethodsSortResultItem = TypedDict("CustomMethodsSortResultItem", {
@@ -2484,6 +2511,9 @@ CustomMethodsSortResultItem = TypedDict("CustomMethodsSortResultItem", {
     "requiresPicture": bool,
     "enabled": bool,
     "version": str,
+    "minOrder": Any,
+    "maxOrder": Any,
+    "limitsVersion": str,
 })
 
 ProductsListItemBadgesItem = TypedDict("ProductsListItemBadgesItem", {

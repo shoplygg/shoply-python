@@ -1402,7 +1402,7 @@ class PaymentMethods:
     ) -> List[PaymentMethodsListResultItem]:
         """**List payment methods**
 
-        Every payment method Shoply supports, and for each whether this store has connected it and switched it on, in the order its checkout offers them. Never a method's credentials. `meta.balance` says whether buyers may pay with their store balance. A method's name here is the name the rest of the API uses for it. `meta.order` is every method the store has connected and every custom payment method it has (paid outside Shoply: "List custom payment methods"), by name or id, in the checkout's one order. Each method's `unpaidHours` is its own time for an unpaid order, or null for the store's, which is `meta.unpaid.hours`; `meta.routing.providers` is the card methods Payment Routing chooses between.
+        Every payment method Shoply supports, and for each whether this store has connected it and switched it on, in the order its checkout offers them. Never a method's credentials. `meta.balance` says whether buyers may pay with their store balance. A method's name here is the name the rest of the API uses for it. `meta.order` is every method the store has connected and every custom payment method it has (paid outside Shoply: "List custom payment methods"), by name or id, in the checkout's one order. Each method's `unpaidHours` is its own time for an unpaid order, or null for the store's, which is `meta.unpaid.hours`; `meta.routing.providers` is the card methods Payment Routing chooses between. Its `minOrder` and `maxOrder` are the smallest and largest order it takes, in the store's currency, null for none ("Set a payment method's order limits").
 
         Needs the `payments.read` permission (Read Payment Methods).
 
@@ -1521,6 +1521,33 @@ class PaymentMethods:
         Docs: https://docs.shoply.gg/api-reference/payment-methods/set-a-payment-methods-own-time-for-an-unpaid-order
         """
         return cast("List[PaymentMethodsSetMethodUnpaidHoursResultItem]", self._caller._call("paymentMethods.setMethodUnpaidHours", [provider], {"hours": hours}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+
+    def setLimits(
+        self,
+        provider: str,
+        *,
+        minOrder: Optional[float] = None,
+        maxOrder: Optional[float] = None,
+        expectedVersion: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        headers: Optional[Dict[str, str]] = None,
+    ) -> Any:
+        """**Set a payment method's order limits**
+
+        The smallest and largest order a payment method takes, connected or custom, in the store's currency. Both are set at once: one left out or null is none. What is held to them is what the method would charge: the order after its coupon, with tax and that method's own fee, less a part the buyer's balance pays. At checkout a method outside them is shown greyed out with its limits, and Pay refuses it. Answers the method's limits and their `limitsVersion`.
+
+        Needs the `payments.write` permission (Change Payment Methods).
+
+        Args:
+            minOrder: The smallest order, above 0. Null for none.
+            maxOrder: The largest order, at least `minOrder`. Null for none.
+            expectedVersion: The method's `limitsVersion` you last read. Sent, the change is refused with `stale_write` if its limits have changed since. Left out, they are saved whatever happened in between.
+
+        Docs: https://docs.shoply.gg/api-reference/payment-methods/set-a-payment-methods-order-limits
+        """
+        return cast("Any", self._caller._call("paymentMethods.setLimits", [provider], {"minOrder": minOrder, "maxOrder": maxOrder, "expectedVersion": expectedVersion}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
 
 class Analytics:
@@ -2103,8 +2130,6 @@ class Routing:
         share: Optional[int] = None,
         capMonth: Optional[float] = None,
         capDay: Optional[float] = None,
-        minOrder: Optional[float] = None,
-        maxOrder: Optional[float] = None,
         expectedVersion: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
@@ -2113,7 +2138,7 @@ class Routing:
     ) -> RoutingUpdateProcessorResult:
         """**Change a processor**
 
-        Sets a processor's share and limits, all five at once: one left out is no limit, and a share left out is 0. Caps count every paid order through the method, routed or not, over the UTC month and day. Answers the whole of Payment Routing again, as "Get Payment Routing" does.
+        Sets a processor's share and caps, all three at once: a cap left out is no cap, and a share left out is 0. Caps count every paid order through the method, routed or not, over the UTC month and day. Its `minOrder` and `maxOrder` are its payment method's own order limits, set with "Set a payment method's order limits", and are not taken here. Answers the whole of Payment Routing again, as "Get Payment Routing" does.
 
         Needs the `routing.write` permission (Change Payment Routing).
 
@@ -2121,13 +2146,11 @@ class Routing:
             share: Its share of the month's volume, as a whole percent from 0 to 100, for `mode` `share`.
             capMonth: The most it is given in a UTC month, in the store's currency. Empty for no cap.
             capDay: The most it is given in a UTC day. No more than `capMonth`.
-            minOrder: The smallest order it is given.
-            maxOrder: The largest order it is given. At least `minOrder`.
             expectedVersion: The processor's `version` (in `processors`) you last read. Sent, the change is refused with `stale_write` if that processor has changed since. Left out, it is saved whatever happened in between.
 
         Docs: https://docs.shoply.gg/api-reference/payment-routing/change-a-processor
         """
-        return cast("RoutingUpdateProcessorResult", self._caller._call("routing.updateProcessor", [provider], {"share": share, "capMonth": capMonth, "capDay": capDay, "minOrder": minOrder, "maxOrder": maxOrder, "expectedVersion": expectedVersion}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
+        return cast("RoutingUpdateProcessorResult", self._caller._call("routing.updateProcessor", [provider], {"share": share, "capMonth": capMonth, "capDay": capDay, "expectedVersion": expectedVersion}, {"idempotency_key": idempotency_key, "timeout": timeout, "max_retries": max_retries, "headers": headers}))
 
     def removeProcessor(
         self,
@@ -2313,7 +2336,7 @@ class CustomMethods:
     ) -> List[CustomMethodsListResultItem]:
         """**List custom payment methods**
 
-        The store's custom payment methods. Where each stands at checkout among the connected methods is `meta.order` in "List payment methods". `meta.max` is how many a store may have, and `meta.variables` the words its instructions and address may fill in.
+        The store's custom payment methods. Where each stands at checkout among the connected methods is `meta.order` in "List payment methods". `meta.max` is how many a store may have, and `meta.variables` the words its instructions and address may fill in. A method's `minOrder` and `maxOrder` are the smallest and largest order it takes, null for none ("Set a payment method's order limits").
 
         Needs the `payments.read` permission (Read Payment Methods).
 
